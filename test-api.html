@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zelda Shopping Spree - API Test</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        background: #f5f5f5;
+      }
+      h1 {
+        color: #333;
+        text-align: center;
+      }
+      .test-section {
+        background: white;
+        padding: 20px;
+        margin: 20px 0;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      button {
+        background: #007bff;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        margin: 5px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0056b3;
+      }
+      pre {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 4px;
+        overflow-x: auto;
+        max-height: 400px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+      }
+      .stat-card {
+        background: #e9ecef;
+        padding: 15px;
+        border-radius: 4px;
+        text-align: center;
+      }
+      .stat-card h3 {
+        margin: 0 0 10px 0;
+        color: #495057;
+        font-size: 14px;
+      }
+      .stat-card .number {
+        font-size: 32px;
+        font-weight: bold;
+        color: #007bff;
+      }
+      .region-selector {
+        display: flex;
+        gap: 10px;
+        margin: 10px 0;
+      }
+      .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+      }
+      .product-card {
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 15px;
+      }
+      .product-card h4 {
+        margin: 0 0 10px 0;
+        color: #212529;
+      }
+      .product-card .price {
+        font-size: 20px;
+        font-weight: bold;
+        color: #28a745;
+      }
+      .product-card .brand {
+        color: #6c757d;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🛍️ Zelda Shopping Spree - Distributed Database API Test</h1>
+
+    <div class="test-section">
+      <h2>1. Database Statistics (All 4 Databases)</h2>
+      <button onclick="testStats()">Load Database Stats</button>
+      <div id="stats-container" class="stats"></div>
+    </div>
+
+    <div class="test-section">
+      <h2>2. Product Browsing (Global Catalog)</h2>
+      <button onclick="testProducts()">Load Products</button>
+      <button onclick="testBrands()">Load Brands</button>
+      <button onclick="testCategories()">Load Categories</button>
+      <div id="products-container" class="product-grid"></div>
+    </div>
+
+    <div class="test-section">
+      <h2>3. Regional User Operations</h2>
+      <div class="region-selector">
+        <label>Select Region:</label>
+        <button onclick="setRegion('na')">North America</button>
+        <button onclick="setRegion('eu')">Europe</button>
+        <button onclick="setRegion('apac')">Asia-Pacific</button>
+        <span id="current-region" style="margin-left: 10px; font-weight: bold"
+          >Current: NA</span
+        >
+      </div>
+      <button onclick="testLogin()">Test Login (Region-specific)</button>
+      <button onclick="testCart()">View Cart</button>
+      <button onclick="testOrders()">View Orders</button>
+      <div id="regional-container"></div>
+    </div>
+
+    <div class="test-section">
+      <h2>4. Cross-Database Query Test</h2>
+      <button onclick="testProductDetail()">
+        Get Product with Regional Pricing
+      </button>
+      <div id="detail-container"></div>
+    </div>
+
+    <div class="test-section">
+      <h2>Raw API Response</h2>
+      <pre id="output">Click any button above to see API responses...</pre>
+    </div>
+
+    <script>
+      const API_URL = "http://localhost:3000";
+      let currentRegion = "na";
+      let currentUserId = null;
+
+      function setRegion(region) {
+        currentRegion = region;
+        document.getElementById(
+          "current-region"
+        ).textContent = `Current: ${region.toUpperCase()}`;
+      }
+
+      function displayOutput(data) {
+        document.getElementById("output").textContent = JSON.stringify(
+          data,
+          null,
+          2
+        );
+      }
+
+      async function testStats() {
+        try {
+          const response = await fetch(`${API_URL}/api/stats`);
+          const data = await response.json();
+          displayOutput(data);
+
+          if (data.success) {
+            const container = document.getElementById("stats-container");
+            container.innerHTML = `
+                        <div class="stat-card">
+                            <h3>Global Catalog</h3>
+                            <div class="number">${data.stats.global_catalog.products}</div>
+                            <div>Products</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>North America</h3>
+                            <div class="number">${data.stats.na.users}</div>
+                            <div>Users</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Europe</h3>
+                            <div class="number">${data.stats.eu.users}</div>
+                            <div>Users</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Asia-Pacific</h3>
+                            <div class="number">${data.stats.apac.users}</div>
+                            <div>Users</div>
+                        </div>
+                    `;
+          }
+        } catch (error) {
+          displayOutput({ error: error.message });
+        }
+      }
+
+      async function testProducts() {
+        try {
+          const response = await fetch(`${API_URL}/api/products?limit=12`);
+          const data = await response.json();
+          displayOutput(data);
+
+          if (data.success) {
+            const container = document.getElementById("products-container");
+            container.innerHTML = data.products
+              .map(
+                (p) => `
+                        <div class="product-card">
+                            <div class="brand">${
+                              p.brand_name || "Unknown"
+                            }</div>
+                            <h4>${p.product_name}</h4>
+                            <div class="price">$${p.base_price}</div>
+                            <div>SKU: ${p.sku}</div>
+                            <div>⭐ ${p.global_rating} (${
+                  p.review_count
+                } reviews)</div>
+                        </div>
+                    `
+              )
+              .join("");
+          }
+        } catch (error) {
+          displayOutput({ error: error.message });
+        }
+      }
+
+      async function testBrands() {
+        try {
+          const response = await fetch(`${API_URL}/api/brands`);
+          const data = await response.json();
+          displayOutput(data);
+        } catch (error) {
+          displayOutput({ error: error.message });
+        }
+      }
+
+      async function testCategories() {
+        try {
+          const response = await fetch(`${API_URL}/api/categories`);
+          const data = await response.json();
+          displayOutput(data);
+        } catch (error) {
+          displayOutput({ error: error.message });
+        }
+      }
+
+      async function testLogin() {
+        try {
+          // Test users for each region
+          const testUsers = {
+            na: "john.smith@email.com",
+            eu: "hans.mueller@email.de",
+            apac: "yuki.tanaka@email.jp",
+          };
+
+          const response = await fetch(`${API_URL}/api/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: testUsers[currentRegion],
+              region: currentRegion,
+            }),
+          });
+          const data = await response.json();
+          displayOutput(data);
+
+          if (data.success) {
+            currentUserId = data.user.user_id;
+            const container = document.getElementById("regional-container");
+            container.innerHTML = `
+                        <div style="background: #d4edda; padding: 15px; border-radius: 4px; margin-top: 10px;">
+                            <strong>Logged in as:</strong> ${
+                              data.user.first_name
+                            } ${data.user.last_name}<br>
+                            <strong>Email:</strong> ${data.user.email}<br>
+                            <strong>Region:</strong> ${data.region.toUpperCase()}<br>
+                            <strong>User ID:</strong> ${data.user.user_id}
+                        </div>
+                    `;
+          }
+        } catch (error) {
+          displayOutput({ error: error.message });
+        }
+      }
+
+      async function testCart() {
+        if (!currentUserId) {
+          alert("Please login first!");
+          return;
+        }
+        try {
+          const response = await fetch(
+            `${API_URL}/api/cart/${currentUserId}?region=${currentRegion}`
+          );
+          const data = await response.json();
+          displayOutput(data);
+
+          if (data.success && data.cart_items.length > 0) {
+            const container = document.getElementById("regional-container");
+            container.innerHTML = `
+                        <h3>Shopping Cart (${data.cart_items.length} items)</h3>
+                        ${data.cart_items
+                          .map(
+                            (item) => `
+                            <div style="background: #f8f9fa; padding: 10px; margin: 5px 0; border-radius: 4px;">
+                                <strong>${
+                                  item.product?.product_name ||
+                                  "Unknown Product"
+                                }</strong><br>
+                                Quantity: ${item.quantity} × $${
+                              item.pricing?.regional_price || "N/A"
+                            } ${item.pricing?.currency || ""}<br>
+                                Added: ${new Date(
+                                  item.added_at
+                                ).toLocaleString()}
+                            </div>
+                        `
+                          )
+                          .join("")}
+                    `;
+          }
+        } catch (error) {
+          displayOutput({ error: error.message });
+        }
+      }
+
+      async function testOrders() {
+        if (!currentUserId) {
+          alert("Please login first!");
+          return;
+        }
+        try {
+          const response = await fetch(
+            `${API_URL}/api/orders/${currentUserId}?region=${currentRegion}`
+          );
+          const data = await response.json();
+          displayOutput(data);
+
+          if (data.success && data.orders.length > 0) {
+            const container = document.getElementById("regional-container");
+            container.innerHTML = `
+                        <h3>Order History (${data.orders.length} orders)</h3>
+                        ${data.orders
+                          .map(
+                            (order) => `
+                            <div style="background: #f8f9fa; padding: 10px; margin: 5px 0; border-radius: 4px;">
+                                <strong>Order #${
+                                  order.order_number
+                                }</strong><br>
+                                Status: ${order.order_status.toUpperCase()}<br>
+                                Total: $${order.total_amount} ${
+                              order.currency
+                            }<br>
+                                Items: ${order.item_count}<br>
+                                Date: ${new Date(
+                                  order.order_date
+                                ).toLocaleDateString()}
+                            </div>
+                        `
+                          )
+                          .join("")}
+                    `;
+          }
+        } catch (error) {
+          displayOutput({ error: error.message });
+        }
+      }
+
+      async function testProductDetail() {
+        try {
+          // Get first product with regional pricing
+          const response = await fetch(
+            `${API_URL}/api/products/1?region=${currentRegion}`
+          );
+          const data = await response.json();
+          displayOutput(data);
+
+          if (data.success) {
+            const p = data.product;
+            const container = document.getElementById("detail-container");
+            container.innerHTML = `
+                        <div style="background: white; padding: 20px; border: 1px solid #dee2e6; border-radius: 8px; margin-top: 10px;">
+                            <h3>${p.product_name}</h3>
+                            <p><strong>Brand:</strong> ${p.brand_name}</p>
+                            <p><strong>Category:</strong> ${p.category_name}</p>
+                            <p><strong>Base Price (Global):</strong> $${
+                              p.base_price
+                            } ${p.currency}</p>
+                            ${
+                              p.regional_pricing
+                                ? `
+                                <p><strong>Regional Price (${currentRegion.toUpperCase()}):</strong> 
+                                ${p.regional_pricing.regional_price} ${
+                                    p.regional_pricing.currency
+                                  }
+                                (Tax: ${p.regional_pricing.tax_rate}%)</p>
+                            `
+                                : "<p>No regional pricing available</p>"
+                            }
+                            <p><strong>Available Stock:</strong> ${
+                              p.inventory?.total_available || 0
+                            } units</p>
+                            <p><strong>Rating:</strong> ⭐ ${
+                              p.global_rating
+                            } (${p.review_count} reviews)</p>
+                            <p><strong>Weight:</strong> ${p.weight_kg} kg</p>
+                            <p><strong>Dimensions:</strong> ${
+                              p.dimensions_cm
+                            } cm</p>
+                            <p><strong>Media Items:</strong> ${
+                              p.media?.length || 0
+                            }</p>
+                            <p><strong>Attributes:</strong> ${
+                              p.attributes?.length || 0
+                            }</p>
+                        </div>
+                    `;
+          }
+        } catch (error) {
+          displayOutput({ error: error.message });
+        }
+      }
+
+      // Load stats on page load
+      window.addEventListener("load", testStats);
+    </script>
+  </body>
+</html>

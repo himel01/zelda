@@ -1,0 +1,160 @@
+version: "3.8"
+
+services:
+  # GLOBAL DATABASE: Catalog (Products, Brands, Categories) - PostgreSQL
+  global-catalog-db:
+    image: postgres:15
+    container_name: global-catalog-db
+    environment:
+      POSTGRES_DB: global_catalog
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+    ports:
+      - "5432:5432"
+    volumes:
+      - global-catalog-data:/var/lib/postgresql/data
+      - ./database/global-catalog:/docker-entrypoint-initdb.d
+    networks:
+      - zelda-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d global_catalog"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # REGIONAL DATABASE 1: North America (NA) - PostgreSQL
+  regional-na-db:
+    image: postgres:15
+    container_name: regional-na-db
+    environment:
+      POSTGRES_DB: regional_na
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+    ports:
+      - "5433:5432"
+    volumes:
+      - regional-na-data:/var/lib/postgresql/data
+      - ./database/regional-na:/docker-entrypoint-initdb.d
+    networks:
+      - zelda-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d regional_na"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # REGIONAL DATABASE 2: Europe (EU) - PostgreSQL
+  regional-eu-db:
+    image: postgres:15
+    container_name: regional-eu-db
+    environment:
+      POSTGRES_DB: regional_eu
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+    ports:
+      - "5434:5432"
+    volumes:
+      - regional-eu-data:/var/lib/postgresql/data
+      - ./database/regional-eu:/docker-entrypoint-initdb.d
+    networks:
+      - zelda-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d regional_eu"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # REGIONAL DATABASE 3: Asia Pacific (APAC) - PostgreSQL
+  regional-apac-db:
+    image: postgres:15
+    container_name: regional-apac-db
+    environment:
+      POSTGRES_DB: regional_apac
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+    ports:
+      - "5435:5432"
+    volumes:
+      - regional-apac-data:/var/lib/postgresql/data
+      - ./database/regional-apac:/docker-entrypoint-initdb.d
+    networks:
+      - zelda-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d regional_apac"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend API Server (Node.js/Express)
+  backend:
+    build: ./backend
+    container_name: backend-api
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      # Global Catalog DB
+      - GLOBAL_DB_HOST=global-catalog-db
+      - GLOBAL_DB_PORT=5432
+      - GLOBAL_DB_NAME=global_catalog
+      - GLOBAL_DB_USER=admin
+      - GLOBAL_DB_PASSWORD=admin123
+      # Regional NA DB
+      - NA_DB_HOST=regional-na-db
+      - NA_DB_PORT=5432
+      - NA_DB_NAME=regional_na
+      - NA_DB_USER=admin
+      - NA_DB_PASSWORD=admin123
+      # Regional EU DB
+      - EU_DB_HOST=regional-eu-db
+      - EU_DB_PORT=5432
+      - EU_DB_NAME=regional_eu
+      - EU_DB_USER=admin
+      - EU_DB_PASSWORD=admin123
+      # Regional APAC DB
+      - APAC_DB_HOST=regional-apac-db
+      - APAC_DB_PORT=5432
+      - APAC_DB_NAME=regional_apac
+      - APAC_DB_USER=admin
+      - APAC_DB_PASSWORD=admin123
+    ports:
+      - "3000:3000"
+    depends_on:
+      global-catalog-db:
+        condition: service_healthy
+      regional-na-db:
+        condition: service_healthy
+      regional-eu-db:
+        condition: service_healthy
+      regional-apac-db:
+        condition: service_healthy
+    networks:
+      - zelda-network
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  # Frontend Web Application (React)
+  frontend:
+    build: ./frontend
+    container_name: frontend-app
+    environment:
+      - REACT_APP_API_URL=http://localhost:3000
+    ports:
+      - "3001:3000"
+    depends_on:
+      - backend
+    networks:
+      - zelda-network
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+networks:
+  zelda-network:
+    driver: bridge
+
+volumes:
+  global-catalog-data:
+  regional-na-data:
+  regional-eu-data:
+  regional-apac-data:
