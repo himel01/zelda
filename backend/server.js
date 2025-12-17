@@ -200,22 +200,51 @@ app.get("/api/categories", async (req, res) => {
 
 // ==== REGIONAL USER ENDPOINTS ====
 
-// Get user by email (login simulation)
+// Get all users for a region (for login dropdown)
+app.get("/api/auth/users", async (req, res) => {
+  try {
+    const region = req.query.region || "na";
+    const regionalDB = getRegionalDB(region);
+
+    const result = await regionalDB.query(
+      `SELECT user_id, email, first_name, last_name, user_type 
+       FROM users 
+       WHERE is_active = true 
+       ORDER BY user_type, first_name`
+    );
+
+    res.json({ success: true, users: result.rows, region });
+  } catch (error) {
+    console.error("Error fetching users:", error);
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// Get user by email or user_id (login simulation)
 app.post("/api/auth/login", async (req, res) => {
   try {
-    const { email, region = "na" } = req.body;
+    const { email, user_id, region = "na" } = req.body;
 
-    if (!email) {
+    if (!email && !user_id) {
       return res
         .status(400)
-        .json({ success: false, error: "Email is required" });
+        .json({ success: false, error: "Email or user_id is required" });
     }
 
     const regionalDB = getRegionalDB(region);
-    const result = await regionalDB.query(
-      "SELECT user_id, email, first_name, last_name, user_type FROM users WHERE email = $1 AND is_active = true",
-      [email]
-    );
+    
+    let result;
+    if (user_id) {
+      result = await regionalDB.query(
+        "SELECT user_id, email, first_name, last_name, user_type FROM users WHERE user_id = $1 AND is_active = true",
+        [user_id]
+      );
+    } else {
+      result = await regionalDB.query(
+        "SELECT user_id, email, first_name, last_name, user_type FROM users WHERE email = $1 AND is_active = true",
+        [email]
+      );
+    }
 
     if (result.rowCount === 0) {
       return res.status(404).json({ success: false, error: "User not found" });

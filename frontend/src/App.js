@@ -2,44 +2,23 @@ import React, { useState, useEffect } from "react";
 import ProductList from "./components/ProductList";
 import ShoppingCart from "./components/ShoppingCart";
 import OrderManagement from "./components/OrderManagement";
-import { login, addToCart, getCart } from "./services/api";
+import LoginScreen from "./components/LoginScreen";
+import { addToCart, getCart } from "./services/api";
 import "./App.css";
 
 function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [currentView, setCurrentView] = useState("products");
   const [currentRegion, setCurrentRegion] = useState("na");
   const [user, setUser] = useState(null);
   const [cartRefresh, setCartRefresh] = useState(0);
   const [cartItems, setCartItems] = useState([]);
 
-  // Test users for each region
-  const testUsers = {
-    na: "john.smith@email.com",
-    eu: "hans.mueller@email.de",
-    apac: "yuki.tanaka@email.jp",
-  };
-
   useEffect(() => {
-    // Auto-login with test user for the selected region
-    handleAutoLogin();
-  }, [currentRegion]);
-
-  useEffect(() => {
-    if (user) {
+    if (user && isLoggedIn) {
       loadCartItems();
     }
-  }, [user, currentRegion, cartRefresh]);
-
-  const handleAutoLogin = async () => {
-    try {
-      const response = await login(testUsers[currentRegion], currentRegion);
-      if (response.data.success) {
-        setUser(response.data.user);
-      }
-    } catch (error) {
-      console.error("Auto-login failed:", error);
-    }
-  };
+  }, [user, currentRegion, cartRefresh, isLoggedIn]);
 
   const loadCartItems = async () => {
     try {
@@ -50,15 +29,24 @@ function App() {
     }
   };
 
-  const handleRegionChange = (region) => {
+  const handleLogin = (selectedUser, region) => {
+    setUser(selectedUser);
     setCurrentRegion(region);
-    setUser(null);
+    setIsLoggedIn(true);
     setCartItems([]);
+    setCurrentView("products");
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    setIsLoggedIn(false);
+    setCartItems([]);
+    setCurrentView("products");
   };
 
   const handleAddToCart = async (productId) => {
     if (!user) {
-      alert("Please wait for login...");
+      alert("Please login first");
       return;
     }
 
@@ -85,6 +73,16 @@ function App() {
     return names[code] || code.toUpperCase();
   };
 
+  const getRegionFlag = (code) => {
+    const flags = { na: "🇺🇸", eu: "🇪🇺", apac: "🌏" };
+    return flags[code] || "";
+  };
+
+  // Show login screen if not logged in
+  if (!isLoggedIn) {
+    return <LoginScreen onLogin={handleLogin} />;
+  }
+
   return (
     <div className="App">
       <header className="app-header">
@@ -93,26 +91,18 @@ function App() {
           <p className="subtitle">Distributed E-commerce Platform</p>
         </div>
 
-        <div className="region-selector">
-          <label>Region:</label>
-          <select
-            value={currentRegion}
-            onChange={(e) => handleRegionChange(e.target.value)}
-          >
-            <option value="na">🇺🇸 North America</option>
-            <option value="eu">🇪🇺 Europe</option>
-            <option value="apac">🌏 Asia-Pacific</option>
-          </select>
+        <div className="user-info">
+          <span className="user-greeting">
+            Hello, {user.first_name} {user.last_name}
+          </span>
+          <span className="user-type">({user.user_type})</span>
+          <span className="user-region">
+            {getRegionFlag(currentRegion)} {getRegionName(currentRegion)}
+          </span>
+          <button className="logout-button" onClick={handleLogout}>
+            Logout
+          </button>
         </div>
-
-        {user && (
-          <div className="user-info">
-            <span className="user-greeting">
-              Hello, {user.first_name} {user.last_name}
-            </span>
-            <span className="user-region">{getRegionName(currentRegion)}</span>
-          </div>
-        )}
       </header>
 
       <nav className="app-nav">
