@@ -1,119 +1,185 @@
 # Zelda Shopping Spree
 
-This is a distributed database prototype for an e-commerce platform. The system uses 4 separate PostgreSQL databases - one global catalog database and three regional databases for North America, Europe, and Asia-Pacific.
+A distributed database prototype for a global e-commerce marketplace platform.
 
-## What's Inside
+## Platform Overview
 
-The project has 4 databases with 30 tables total:
+**Zelda is a global e-commerce marketplace similar to Amazon**, where multiple vendors can list and sell products to customers worldwide. The platform hosts thousands of brands across categories like electronics, fashion, and home goods. Vendors manage their own inventory and regional pricing, while Zelda handles the platform infrastructure, customer experience, and regional fulfillment.
 
-- Global catalog database with 6 tables for products, brands, and categories
-- Three regional databases with 12 tables each for users, orders, payments, and inventory
+### Key Stakeholders (Personas)
 
-Each table has more than 30 entries with realistic test data.
+| Persona | Role | Description |
+|---------|------|-------------|
+| **Chloe** | Customer | Shops from Europe, browses products, places orders |
+| **Kenji** | Vendor | Manages product inventory and pricing in APAC region |
+| **Himel** | Employee | Operations lead, monitors cross-region data |
+
+## Architecture
+
+The system uses **4 separate PostgreSQL databases** demonstrating distributed database concepts:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                     GLOBAL CATALOG DB                           │
+│         (Products, Brands, Categories, Media)                   │
+│              Shared across all regions                          │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+              ┌───────────────┼───────────────┐
+              │               │               │
+              ▼               ▼               ▼
+      ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
+      │  REGIONAL   │ │  REGIONAL   │ │  REGIONAL   │
+      │     NA      │ │     EU      │ │    APAC     │
+      │             │ │             │ │             │
+      │ • Users     │ │ • Users     │ │ • Users     │
+      │ • Orders    │ │ • Orders    │ │ • Orders    │
+      │ • Payments  │ │ • Payments  │ │ • Payments  │
+      │ • Inventory │ │ • Inventory │ │ • Inventory │
+      │ • Pricing   │ │ • Pricing   │ │ • Pricing   │
+      └─────────────┘ └─────────────┘ └─────────────┘
+```
+
+### How Global and Local Schemas Connect
+
+The global catalog and regional databases are connected through the `product_id` reference:
+
+| Global Catalog | Regional DBs | Connection |
+|----------------|--------------|------------|
+| `products.product_id` | `regional_pricing.product_id` | Product pricing per region |
+| `products.product_id` | `inventory.product_id` | Stock levels per warehouse |
+| `products.product_id` | `order_items.product_id` | Products in customer orders |
+
+**Note:** Since PostgreSQL cannot create foreign keys across database instances, this connection is maintained at the **application level**. The backend API queries the global catalog for product info and the appropriate regional database for pricing/inventory, then combines the results.
+
+### Regional Data Separation & Overlapping IDs
+
+Each regional database has **independent auto-incrementing IDs**. This means:
+
+| Region | user_id = 1 | order_id = 1 |
+|--------|-------------|--------------|
+| NA | John Smith | ORD-NA-20241201-001 |
+| EU | Hans Mueller | ORD-EU-20241201-001 |
+| APAC | Kenji Tanaka | ORD-APAC-20241201-001 |
+
+**Three different people all have `user_id = 1`!**
+
+**Solution for Global Analytics:**
+
+To uniquely identify records across regions, we use a **composite key pattern**:
+- `(region, user_id)` - uniquely identifies a user globally
+- `(region, order_id)` - uniquely identifies an order globally
+
+Additionally, `order_number` includes a region prefix (e.g., `ORD-NA-xxx`, `ORD-EU-xxx`) for human-readable uniqueness.
+
+```sql
+-- Global analysis example: Count all orders across regions
+SELECT 'NA' as region, COUNT(*) FROM regional_na.orders
+UNION ALL
+SELECT 'EU' as region, COUNT(*) FROM regional_eu.orders
+UNION ALL
+SELECT 'APAC' as region, COUNT(*) FROM regional_apac.orders;
+```
+
+## Database Contents
+
+| Database | Tables | Purpose |
+|----------|--------|---------|
+| Global Catalog | 6 | Products, brands, categories, media, attributes, translations |
+| Regional NA | 11 | Users, orders, payments, inventory, addresses, cart, reviews |
+| Regional EU | 11 | Same structure as NA, different data |
+| Regional APAC | 11 | Same structure as NA, different data |
+
+Each table contains **30+ entries** with realistic test data.
 
 ## Requirements
 
-You need Docker Desktop installed and running.
+- Docker Desktop installed and running
 
 ## Setup Instructions
 
-Open a terminal and go to the project folder:
+1. Open a terminal and navigate to the project folder
 
-```
-cd "d:\class\Data Intensive\part-2"
-```
-
-Start all containers:
-
-```
+2. Start all containers:
+```bash
 docker-compose up -d
 ```
 
-This starts 6 containers - 4 databases, 1 backend API server, and 1 frontend app.
-
-Check if they're running:
-
-```
+3. Verify containers are running:
+```bash
 docker ps
 ```
 
-You should see these containers:
+You should see 6 containers:
+| Container | Port | Purpose |
+|-----------|------|---------|
+| global-catalog-db | 5432 | Product catalog |
+| regional-na-db | 5433 | North America data |
+| regional-eu-db | 5434 | Europe data |
+| regional-apac-db | 5435 | Asia-Pacific data |
+| backend-api | 3000 | REST API server |
+| frontend-app | 3001 | React application |
 
-- global-catalog-db on port 5432
-- regional-na-db on port 5433
-- regional-eu-db on port 5434
-- regional-apac-db on port 5435
-- backend-api on port 3000
-- frontend-app on port 3001
+4. Open http://localhost:3001 in your browser
 
-Open your browser and go to http://localhost:3001
+## User Scenarios
 
-## Using the Application
+### Scenario 1: Customer Shopping (Chloe)
 
-The application has two main features:
+1. Select a region and login as a **customer**
+2. Browse products with regional pricing
+3. Add items to cart
+4. Proceed to checkout and place order
+5. View order history
 
-### Feature 1: Browse and Add to Cart
+**Demonstrates:** Read from global catalog + regional pricing/inventory
 
-When you open the app, you'll see a list of products. You can:
+### Scenario 2: Vendor Management (Kenji)
 
-- Select your region from the dropdown at the top (North America, Europe, or Asia-Pacific)
-- Search for products or filter by brand and category
-- Click "Add to Cart" on any product
-- Go to the Cart tab to see your items with prices in your region's currency
+1. Login as a **vendor**
+2. View products with inventory levels
+3. Update stock quantities
+4. Modify regional pricing
 
-The app automatically logs you in as a test user for each region.
+**Demonstrates:** Write operations to regional database (horizontal partitioning)
 
-### Feature 2: Place an Order
+### Scenario 3: Cross-Region View (Himel)
 
-After adding items to your cart:
+1. Login as an **employee**
+2. Search for a product by SKU
+3. View product data from all 3 regions side-by-side
 
-- Click the Cart tab to review your items
-- Click "Proceed to Checkout"
-- Review the order details
-- Click "Place Order" to complete the purchase
-- Go to the Orders tab to see your order history
-
-## Testing the API
-
-You can test the API directly without the frontend. Open test-api.html in a browser for an interactive testing interface.
-
-Or use curl commands:
-
-```
-curl http://localhost:3000/health
-curl http://localhost:3000/api/products?limit=5
-curl http://localhost:3000/api/stats
-```
+**Demonstrates:** Federated query pattern across distributed databases
 
 ## Stopping the Application
 
-To stop all containers:
-
-```
+```bash
+# Stop containers
 docker-compose down
-```
 
-To remove all data and start fresh:
-
-```
+# Stop and remove all data (fresh start)
 docker-compose down -v
 docker-compose up -d
 ```
 
-## Project Files
+## Project Structure
 
-- backend/ - API server code
-- database/ - SQL files for creating tables and adding test data
-- frontend/ - React application code
-- docker-compose.yml - Configuration for all the containers
-- test-api.html - Tool for testing the API
+```
+zelda/
+├── backend/           # Node.js + Express API server
+├── frontend/          # React application
+├── database/
+│   ├── global-catalog/   # Product catalog SQL
+│   ├── regional-na/      # North America SQL
+│   ├── regional-eu/      # Europe SQL
+│   └── regional-apac/    # Asia-Pacific SQL
+├── docker-compose.yml    # Container orchestration
+└── test-api.html         # API testing tool
+```
 
-## Notes
+## Tech Stack
 
-The test users are automatically logged in when you select a region:
-
-- North America: john.smith@email.com
-- Europe: hans.mueller@email.de
-- Asia-Pacific: yuki.tanaka@email.jp
-
-The checkout process is simplified for this prototype. In a real application you would select shipping addresses and payment methods.
+- **Databases:** PostgreSQL 15 (4 instances)
+- **Backend:** Node.js + Express
+- **Frontend:** React
+- **Infrastructure:** Docker + Docker Compose
