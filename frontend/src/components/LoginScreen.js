@@ -20,11 +20,8 @@ function LoginScreen({ onLogin }) {
       setSelectedUserId("");
       const response = await getUsers(region);
       if (response.data.success) {
-        // Filter only customers for now (Issue 1 focuses on customer view)
-        const customerUsers = response.data.users.filter(
-          (user) => user.user_type === "customer"
-        );
-        setUsers(customerUsers);
+        // Show all users (customers, vendors, employees)
+        setUsers(response.data.users);
       }
     } catch (err) {
       setError("Failed to load users. Please try again.");
@@ -32,6 +29,15 @@ function LoginScreen({ onLogin }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const getRoleIcon = (userType) => {
+    const icons = {
+      customer: "🛒",
+      vendor: "🏪",
+      employee: "👔",
+    };
+    return icons[userType] || "👤";
   };
 
   const handleRegionChange = (e) => {
@@ -98,7 +104,7 @@ function LoginScreen({ onLogin }) {
               </option>
               {users.map((user) => (
                 <option key={user.user_id} value={user.user_id}>
-                  {user.first_name} {user.last_name} ({user.email})
+                  {getRoleIcon(user.user_type)} {user.first_name} {user.last_name} - {user.user_type}
                 </option>
               ))}
             </select>
@@ -111,7 +117,9 @@ function LoginScreen({ onLogin }) {
             onClick={handleLogin}
             disabled={!selectedUserId || loading}
           >
-            Login as Customer
+            {selectedUserId
+              ? `Login as ${users.find((u) => u.user_id === parseInt(selectedUserId))?.user_type || "User"}`
+              : "Select a user to login"}
           </button>
 
           <div className="login-info">
