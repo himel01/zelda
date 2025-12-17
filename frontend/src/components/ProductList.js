@@ -110,8 +110,12 @@ function ProductList({ onAddToCart, currentRegion }) {
           <div key={product.product_id} className="product-card">
             <div className="product-image">
               <img
-                src={product.primary_image || "/placeholder.png"}
+                src={product.primary_image || `https://placehold.co/400x400/e2e8f0/64748b?text=${encodeURIComponent(product.product_name?.substring(0, 15) || 'Product')}`}
                 alt={product.product_name}
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = `https://placehold.co/400x400/e2e8f0/64748b?text=${encodeURIComponent(product.product_name?.substring(0, 15) || 'Product')}`;
+                }}
               />
             </div>
             <div className="product-info">

@@ -165,39 +165,82 @@ INSERT INTO product_i18n (product_id, language_code, localized_name, localized_d
 (19, 'en-US', 'BeautyEssence Matte Lipstick', 'Long-lasting matte lipstick in vibrant colors'),
 (20, 'en-US', 'BeautyEssence Repair Shampoo', 'Restorative shampoo for damaged hair');
 
--- Insert Product Media (at least 30 entries - multiple images per product for first 10 products)
+-- Insert Product Media (at least 30 entries - using real placeholder images)
 INSERT INTO product_media (product_id, media_type, media_url, thumbnail_url, display_order, is_primary) VALUES
-(1, 'image', '/images/products/tech-phone-001-main.jpg', '/images/products/tech-phone-001-thumb.jpg', 1, true),
-(1, 'image', '/images/products/tech-phone-001-back.jpg', '/images/products/tech-phone-001-back-thumb.jpg', 2, false),
-(1, 'image', '/images/products/tech-phone-001-side.jpg', '/images/products/tech-phone-001-side-thumb.jpg', 3, false),
-(2, 'image', '/images/products/tech-phone-002-main.jpg', '/images/products/tech-phone-002-thumb.jpg', 1, true),
-(2, 'image', '/images/products/tech-phone-002-camera.jpg', '/images/products/tech-phone-002-camera-thumb.jpg', 2, false),
-(2, 'video', '/videos/products/tech-phone-002-demo.mp4', '/videos/products/tech-phone-002-demo-thumb.jpg', 3, false),
-(3, 'image', '/images/products/tech-laptop-001-main.jpg', '/images/products/tech-laptop-001-thumb.jpg', 1, true),
-(3, 'image', '/images/products/tech-laptop-001-keyboard.jpg', '/images/products/tech-laptop-001-keyboard-thumb.jpg', 2, false),
-(3, 'image', '/images/products/tech-laptop-001-ports.jpg', '/images/products/tech-laptop-001-ports-thumb.jpg', 3, false),
-(4, 'image', '/images/products/tech-laptop-002-main.jpg', '/images/products/tech-laptop-002-thumb.jpg', 1, true),
-(4, 'image', '/images/products/tech-laptop-002-gaming.jpg', '/images/products/tech-laptop-002-gaming-thumb.jpg', 2, false),
-(4, '360', '/images/products/tech-laptop-002-360.jpg', '/images/products/tech-laptop-002-360-thumb.jpg', 3, false),
-(5, 'image', '/images/products/fashion-shirt-001-main.jpg', '/images/products/fashion-shirt-001-thumb.jpg', 1, true),
-(5, 'image', '/images/products/fashion-shirt-001-detail.jpg', '/images/products/fashion-shirt-001-detail-thumb.jpg', 2, false),
-(6, 'image', '/images/products/fashion-dress-001-main.jpg', '/images/products/fashion-dress-001-thumb.jpg', 1, true),
-(6, 'image', '/images/products/fashion-dress-001-back.jpg', '/images/products/fashion-dress-001-back-thumb.jpg', 2, false),
-(6, 'image', '/images/products/fashion-dress-001-model.jpg', '/images/products/fashion-dress-001-model-thumb.jpg', 3, false),
-(7, 'image', '/images/products/fashion-jeans-001-main.jpg', '/images/products/fashion-jeans-001-thumb.jpg', 1, true),
-(7, 'image', '/images/products/fashion-jeans-001-fit.jpg', '/images/products/fashion-jeans-001-fit-thumb.jpg', 2, false),
-(8, 'image', '/images/products/fashion-shoes-001-main.jpg', '/images/products/fashion-shoes-001-thumb.jpg', 1, true),
-(8, 'image', '/images/products/fashion-shoes-001-sole.jpg', '/images/products/fashion-shoes-001-sole-thumb.jpg', 2, false),
-(8, '360', '/images/products/fashion-shoes-001-360.jpg', '/images/products/fashion-shoes-001-360-thumb.jpg', 3, false),
-(9, 'image', '/images/products/home-sofa-001-main.jpg', '/images/products/home-sofa-001-thumb.jpg', 1, true),
-(9, 'image', '/images/products/home-sofa-001-angle.jpg', '/images/products/home-sofa-001-angle-thumb.jpg', 2, false),
-(10, 'image', '/images/products/home-table-001-main.jpg', '/images/products/home-table-001-thumb.jpg', 1, true),
-(10, 'image', '/images/products/home-table-001-detail.jpg', '/images/products/home-table-001-detail-thumb.jpg', 2, false),
-(11, 'image', '/images/products/home-chair-001-main.jpg', '/images/products/home-chair-001-thumb.jpg', 1, true),
-(12, 'image', '/images/products/home-lamp-001-main.jpg', '/images/products/home-lamp-001-thumb.jpg', 1, true),
-(13, 'image', '/images/products/fit-tread-001-main.jpg', '/images/products/fit-tread-001-thumb.jpg', 1, true),
-(14, 'image', '/images/products/fit-bike-001-main.jpg', '/images/products/fit-bike-001-thumb.jpg', 1, true),
-(15, 'image', '/images/products/fit-dumbbell-001-main.jpg', '/images/products/fit-dumbbell-001-thumb.jpg', 1, true);
+-- Smartphones (product 1-2)
+(1, 'image', 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=100&h=100&fit=crop', 1, true),
+(1, 'image', 'https://images.unsplash.com/photo-1565849904461-04a58ad377e0?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1565849904461-04a58ad377e0?w=100&h=100&fit=crop', 2, false),
+(2, 'image', 'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=100&h=100&fit=crop', 1, true),
+(2, 'image', 'https://images.unsplash.com/photo-1605236453806-6ff36851218e?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1605236453806-6ff36851218e?w=100&h=100&fit=crop', 2, false),
+-- Laptops (product 3-4)
+(3, 'image', 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=100&h=100&fit=crop', 1, true),
+(3, 'image', 'https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?w=100&h=100&fit=crop', 2, false),
+(4, 'image', 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=100&h=100&fit=crop', 1, true),
+(4, 'image', 'https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?w=100&h=100&fit=crop', 2, false),
+-- Fashion - Shirt (product 5)
+(5, 'image', 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=100&h=100&fit=crop', 1, true),
+(5, 'image', 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=100&h=100&fit=crop', 2, false),
+-- Fashion - Dress (product 6)
+(6, 'image', 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=100&h=100&fit=crop', 1, true),
+(6, 'image', 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=100&h=100&fit=crop', 2, false),
+-- Fashion - Jeans (product 7)
+(7, 'image', 'https://images.unsplash.com/photo-1542272604-787c3835535d?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1542272604-787c3835535d?w=100&h=100&fit=crop', 1, true),
+(7, 'image', 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=100&h=100&fit=crop', 2, false),
+-- Fashion - Shoes (product 8)
+(8, 'image', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=100&h=100&fit=crop', 1, true),
+(8, 'image', 'https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=100&h=100&fit=crop', 2, false),
+-- Home - Sofa (product 9)
+(9, 'image', 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=100&h=100&fit=crop', 1, true),
+(9, 'image', 'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=100&h=100&fit=crop', 2, false),
+-- Home - Table (product 10)
+(10, 'image', 'https://images.unsplash.com/photo-1617806118233-18e1de247200?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1617806118233-18e1de247200?w=100&h=100&fit=crop', 1, true),
+(10, 'image', 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?w=100&h=100&fit=crop', 2, false),
+-- Home - Chair (product 11)
+(11, 'image', 'https://images.unsplash.com/photo-1580480055273-228ff5388ef8?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1580480055273-228ff5388ef8?w=100&h=100&fit=crop', 1, true),
+-- Home - Lamp (product 12)
+(12, 'image', 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=100&h=100&fit=crop', 1, true),
+-- Fitness - Treadmill (product 13)
+(13, 'image', 'https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=100&h=100&fit=crop', 1, true),
+-- Fitness - Bike (product 14)
+(14, 'image', 'https://images.unsplash.com/photo-1520877880798-5ee004e3f11e?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1520877880798-5ee004e3f11e?w=100&h=100&fit=crop', 1, true),
+-- Fitness - Dumbbells (product 15)
+(15, 'image', 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=100&h=100&fit=crop', 1, true),
+-- Additional products (16-50) with category-appropriate images
+(16, 'image', 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=100&h=100&fit=crop', 1, true),
+(17, 'image', 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=100&h=100&fit=crop', 1, true),
+(18, 'image', 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=100&h=100&fit=crop', 1, true),
+(19, 'image', 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=100&h=100&fit=crop', 1, true),
+(20, 'image', 'https://images.unsplash.com/photo-1526947425960-945c6e72858f?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1526947425960-945c6e72858f?w=100&h=100&fit=crop', 1, true),
+(21, 'image', 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=100&h=100&fit=crop', 1, true),
+(22, 'image', 'https://images.unsplash.com/photo-1535905557558-afc4877a26fc?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1535905557558-afc4877a26fc?w=100&h=100&fit=crop', 1, true),
+(23, 'image', 'https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1532012197267-da84d127e765?w=100&h=100&fit=crop', 1, true),
+(24, 'image', 'https://images.unsplash.com/photo-1466637574441-749b8f19452f?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1466637574441-749b8f19452f?w=100&h=100&fit=crop', 1, true),
+(25, 'image', 'https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=100&h=100&fit=crop', 1, true),
+(26, 'image', 'https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=100&h=100&fit=crop', 1, true),
+(27, 'image', 'https://images.unsplash.com/photo-1611996575749-79a3a250f948?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1611996575749-79a3a250f948?w=100&h=100&fit=crop', 1, true),
+(28, 'image', 'https://images.unsplash.com/photo-1493711662062-fa541f7f897a?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1493711662062-fa541f7f897a?w=100&h=100&fit=crop', 1, true),
+(29, 'image', 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=100&h=100&fit=crop', 1, true),
+(30, 'image', 'https://images.unsplash.com/photo-1606503153255-59d8b8b82176?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1606503153255-59d8b8b82176?w=100&h=100&fit=crop', 1, true),
+(31, 'image', 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=100&h=100&fit=crop', 1, true),
+(32, 'image', 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=100&h=100&fit=crop', 1, true),
+(33, 'image', 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=100&h=100&fit=crop', 1, true),
+(34, 'image', 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=100&h=100&fit=crop', 1, true),
+(35, 'image', 'https://images.unsplash.com/photo-1568640347023-a616a30bc3bd?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1568640347023-a616a30bc3bd?w=100&h=100&fit=crop', 1, true),
+(36, 'image', 'https://images.unsplash.com/photo-1535591273668-578e31182c4f?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1535591273668-578e31182c4f?w=100&h=100&fit=crop', 1, true),
+(37, 'image', 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=100&h=100&fit=crop', 1, true),
+(38, 'image', 'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=100&h=100&fit=crop', 1, true),
+(39, 'image', 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=100&h=100&fit=crop', 1, true),
+(40, 'image', 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=100&h=100&fit=crop', 1, true),
+(41, 'image', 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=100&h=100&fit=crop', 1, true),
+(42, 'image', 'https://images.unsplash.com/photo-1593618998160-e34014e67546?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1593618998160-e34014e67546?w=100&h=100&fit=crop', 1, true),
+(43, 'image', 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100&h=100&fit=crop', 1, true),
+(44, 'image', 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=100&h=100&fit=crop', 1, true),
+(45, 'image', 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=100&h=100&fit=crop', 1, true),
+(46, 'image', 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=100&h=100&fit=crop', 1, true),
+(47, 'image', 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=100&h=100&fit=crop', 1, true),
+(48, 'image', 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=100&h=100&fit=crop', 1, true),
+(49, 'image', 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=100&h=100&fit=crop', 1, true),
+(50, 'image', 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=100&h=100&fit=crop', 1, true);
 
 -- Insert Product Attributes (at least 30 entries - multiple attributes per product)
 INSERT INTO product_attributes (product_id, attribute_name, attribute_value) VALUES
