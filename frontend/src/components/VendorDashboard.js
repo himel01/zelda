@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import './VendorDashboard.css';
 
 const VendorDashboard = ({ user, region, apiUrl }) => {
@@ -12,13 +12,8 @@ const VendorDashboard = ({ user, region, apiUrl }) => {
   const [updating, setUpdating] = useState(false);
   const [message, setMessage] = useState(null);
 
-  useEffect(() => {
-    if (user && user.user_type === 'vendor') {
-      fetchVendorData();
-    }
-  }, [user, region]);
-
-  const fetchVendorData = async () => {
+  const fetchVendorData = useCallback(async () => {
+    if (!user) return;
     setLoading(true);
     setError(null);
     try {
@@ -45,7 +40,13 @@ const VendorDashboard = ({ user, region, apiUrl }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [user, region, apiUrl]);
+
+  useEffect(() => {
+    if (user && user.user_type === 'vendor') {
+      fetchVendorData();
+    }
+  }, [user, fetchVendorData]);
 
   const startEditing = (product) => {
     setEditingProduct(product.product_id);

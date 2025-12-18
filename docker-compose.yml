@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   # GLOBAL DATABASE: Catalog (Products, Brands, Categories) - PostgreSQL
   global-catalog-db:

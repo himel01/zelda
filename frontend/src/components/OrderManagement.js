@@ -1,30 +1,30 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { getOrders, getOrderDetail, createOrder } from "../services/api";
+import { useLoadingState, useToggle } from "../hooks/useShared";
+import { LoadingSpinner, EmptyState, LoginRequired, Badge } from "./Shared";
 import "./OrderManagement.css";
 
 function OrderManagement({ userId, region, cartItems }) {
   const [orders, setOrders] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [showCheckout, setShowCheckout] = useState(false);
+  const { loading, withLoading } = useLoadingState(false);
+  const { value: showCheckout, setTrue: openCheckout, setFalse: closeCheckout } = useToggle(false);
+
+  const loadOrders = useCallback(async () => {
+    if (!userId) return;
+    await withLoading(async () => {
+      try {
+        const response = await getOrders(userId, region);
+        setOrders(response.data.orders || []);
+      } catch (error) {
+        console.error("Error loading orders:", error);
+      }
+    });
+  }, [userId, region, withLoading]);
 
   useEffect(() => {
-    if (userId) {
-      loadOrders();
-    }
-  }, [userId, region]);
-
-  const loadOrders = async () => {
-    try {
-      setLoading(true);
-      const response = await getOrders(userId, region);
-      setOrders(response.data.orders || []);
-    } catch (error) {
-      console.error("Error loading orders:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    loadOrders();
+  }, [loadOrders]);
 
   const handleViewOrder = async (orderId) => {
     try {
@@ -32,50 +32,32 @@ function OrderManagement({ userId, region, cartItems }) {
       setSelectedOrder(response.data.order);
     } catch (error) {
       console.error("Error loading order details:", error);
-      alert("Failed to load order details");
     }
   };
 
   const handlePlaceOrder = async () => {
-    if (!userId) {
-      alert("Please log in to place an order");
-      return;
-    }
+    if (!userId || cartItems.length === 0) return;
 
-    if (cartItems.length === 0) {
-      alert("Your cart is empty");
-      return;
-    }
-
-    try {
-      setLoading(true);
-      // Use first address from the user (simplified for prototype)
-      const response = await createOrder(userId, 1, 1, region);
-
-      if (response.data.success) {
-        alert(
-          "Order placed successfully! Order #" +
-            response.data.order.order_number
-        );
-        setShowCheckout(false);
-        loadOrders();
+    await withLoading(async () => {
+      try {
+        const response = await createOrder(userId, 1, 1, region);
+        if (response.data.success) {
+          alert("Order placed successfully! Order #" + response.data.order.order_number);
+          closeCheckout();
+          loadOrders();
+        }
+      } catch (error) {
+        console.error("Error placing order:", error);
+        alert("Failed to place order: " + (error.response?.data?.error || error.message));
       }
-    } catch (error) {
-      console.error("Error placing order:", error);
-      alert(
-        "Failed to place order: " +
-          (error.response?.data?.error || error.message)
-      );
-    } finally {
-      setLoading(false);
-    }
+    });
   };
 
   if (!userId) {
     return (
       <div className="orders-container">
         <h2>Order Management</h2>
-        <div className="empty-state">Please log in to view your orders</div>
+        <LoginRequired title="Please log in to view your orders" />
       </div>
     );
   }
@@ -91,8 +73,7 @@ function OrderManagement({ userId, region, cartItems }) {
             <p>Shipping to your default address</p>
             <p>Payment method: Default payment method</p>
             <p className="note">
-              Note: This is a simplified checkout for the prototype. In
-              production, you would select shipping address and payment method.
+              Note: This is a simplified checkout for the prototype.
             </p>
           </div>
 
@@ -104,10 +85,7 @@ function OrderManagement({ userId, region, cartItems }) {
             >
               {loading ? "Processing..." : "Place Order"}
             </button>
-            <button
-              className="cancel-btn"
-              onClick={() => setShowCheckout(false)}
-            >
+            <button className="cancel-btn" onClick={closeCheckout}>
               Cancel
             </button>
           </div>
@@ -217,19 +195,20 @@ function OrderManagement({ userId, region, cartItems }) {
       <div className="orders-header">
         <h2>Order History</h2>
         {cartItems.length > 0 && (
-          <button
-            className="checkout-btn"
-            onClick={() => setShowCheckout(true)}
-          >
+          <button className="checkout-btn" onClick={openCheckout}>
             Proceed to Checkout
           </button>
         )}
       </div>
 
-      {loading && <div className="loading">Loading orders...</div>}
+      {loading && <LoadingSpinner message="Loading orders..." />}
 
       {!loading && orders.length === 0 && (
-        <div className="empty-state">No orders yet</div>
+        <EmptyState 
+          icon="📦" 
+          title="No Orders Yet" 
+          message="Your order history will appear here"
+        />
       )}
 
       {!loading && orders.length > 0 && (
@@ -238,9 +217,9 @@ function OrderManagement({ userId, region, cartItems }) {
             <div key={order.order_id} className="order-card">
               <div className="order-header">
                 <h3>{order.order_number}</h3>
-                <span className={`status ${order.order_status}`}>
+                <Badge type={order.order_status}>
                   {order.order_status.toUpperCase()}
-                </span>
+                </Badge>
               </div>
 
               <div className="order-meta">

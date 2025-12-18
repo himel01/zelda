@@ -11,11 +11,7 @@ const ReplicationDemo = ({ user, apiUrl }) => {
   const [formData, setFormData] = useState({});
   const [syncingRegion, setSyncingRegion] = useState(null);
 
-  useEffect(() => {
-    fetchSkus();
-  }, [apiUrl]);
-
-  const fetchSkus = async () => {
+  const fetchSkus = useCallback(async () => {
     try {
       const res = await fetch(`${apiUrl}/api/replication/skus`);
       const data = await res.json();
@@ -28,7 +24,11 @@ const ReplicationDemo = ({ user, apiUrl }) => {
     } catch (err) {
       console.error('Error fetching SKUs:', err);
     }
-  };
+  }, [apiUrl]);
+
+  useEffect(() => {
+    fetchSkus();
+  }, [fetchSkus]);
 
   const searchProduct = useCallback(async () => {
     if (!selectedSku) return;

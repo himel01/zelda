@@ -1,3 +1,6 @@
+/* Import shared styles */
+@import url('./styles/shared.css');
+
 * {
   margin: 0;
   padding: 0;

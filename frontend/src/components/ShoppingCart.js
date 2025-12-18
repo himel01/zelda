@@ -1,28 +1,28 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { getCart, removeFromCart } from "../services/api";
+import { useLoadingState } from "../hooks/useShared";
+import { LoadingSpinner, EmptyState, LoginRequired } from "./Shared";
 import "./ShoppingCart.css";
 
 function ShoppingCart({ userId, region, onCheckout, refreshTrigger }) {
   const [cartItems, setCartItems] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const { loading, withLoading } = useLoadingState(false);
+
+  const loadCart = useCallback(async () => {
+    if (!userId) return;
+    await withLoading(async () => {
+      try {
+        const response = await getCart(userId, region);
+        setCartItems(response.data.cart_items || []);
+      } catch (error) {
+        console.error("Error loading cart:", error);
+      }
+    });
+  }, [userId, region, withLoading]);
 
   useEffect(() => {
-    if (userId) {
-      loadCart();
-    }
-  }, [userId, region, refreshTrigger]);
-
-  const loadCart = async () => {
-    try {
-      setLoading(true);
-      const response = await getCart(userId, region);
-      setCartItems(response.data.cart_items || []);
-    } catch (error) {
-      console.error("Error loading cart:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    loadCart();
+  }, [loadCart, refreshTrigger]);
 
   const handleRemove = async (cartId) => {
     try {
@@ -30,7 +30,6 @@ function ShoppingCart({ userId, region, onCheckout, refreshTrigger }) {
       loadCart();
     } catch (error) {
       console.error("Error removing item:", error);
-      alert("Failed to remove item from cart");
     }
   };
 
@@ -45,7 +44,7 @@ function ShoppingCart({ userId, region, onCheckout, refreshTrigger }) {
     return (
       <div className="cart-container">
         <h2>Shopping Cart</h2>
-        <div className="empty-cart">Please log in to view your cart</div>
+        <LoginRequired title="Please log in to view your cart" />
       </div>
     );
   }
@@ -54,7 +53,7 @@ function ShoppingCart({ userId, region, onCheckout, refreshTrigger }) {
     return (
       <div className="cart-container">
         <h2>Shopping Cart</h2>
-        <div className="loading">Loading cart...</div>
+        <LoadingSpinner message="Loading cart..." />
       </div>
     );
   }
@@ -63,7 +62,11 @@ function ShoppingCart({ userId, region, onCheckout, refreshTrigger }) {
     return (
       <div className="cart-container">
         <h2>Shopping Cart</h2>
-        <div className="empty-cart">Your cart is empty</div>
+        <EmptyState 
+          icon="🛒" 
+          title="Your Cart is Empty" 
+          message="Add some products to get started!"
+        />
       </div>
     );
   }

@@ -1,6 +1,6 @@
-# Zelda Shopping Spree
+# 🛍️ Zelda Shopping Spree
 
-A distributed database prototype for a global e-commerce marketplace platform.
+A production-ready distributed database prototype for a global e-commerce marketplace platform.
 
 ## Platform Overview
 
@@ -10,19 +10,20 @@ A distributed database prototype for a global e-commerce marketplace platform.
 
 | Persona | Role | Description |
 |---------|------|-------------|
-| **Chloe** | Customer | Shops from Europe, browses products, places orders |
-| **Kenji** | Vendor | Manages product inventory and pricing in APAC region |
-| **Himel** | Employee | Operations lead, monitors cross-region data |
+| **Customer** | Shopper | Browses products, manages cart, places orders |
+| **Vendor** | Seller | Manages product inventory and regional pricing |
+| **Employee** | Operations | Monitors cross-region data, manages replication |
 
 ## Architecture
 
-The system uses **4 separate PostgreSQL databases** demonstrating distributed database concepts:
+The system uses **4 separate PostgreSQL 15 databases** demonstrating distributed database concepts:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                     GLOBAL CATALOG DB                           │
-│         (Products, Brands, Categories, Media)                   │
-│              Shared across all regions                          │
+│              (Products, Brands, Categories, Media)              │
+│                   Shared across all regions                     │
+│                        Port: 5432                               │
 └─────────────────────────────────────────────────────────────────┘
                               │
               ┌───────────────┼───────────────┐
@@ -31,12 +32,14 @@ The system uses **4 separate PostgreSQL databases** demonstrating distributed da
       ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
       │  REGIONAL   │ │  REGIONAL   │ │  REGIONAL   │
       │     NA      │ │     EU      │ │    APAC     │
+      │  Port:5433  │ │  Port:5434  │ │  Port:5435  │
       │             │ │             │ │             │
       │ • Users     │ │ • Users     │ │ • Users     │
       │ • Orders    │ │ • Orders    │ │ • Orders    │
       │ • Payments  │ │ • Payments  │ │ • Payments  │
       │ • Inventory │ │ • Inventory │ │ • Inventory │
       │ • Pricing   │ │ • Pricing   │ │ • Pricing   │
+      │ • Cart      │ │ • Cart      │ │ • Cart      │
       └─────────────┘ └─────────────┘ └─────────────┘
 ```
 
@@ -72,92 +75,116 @@ To uniquely identify records across regions, we use a **composite key pattern**:
 
 Additionally, `order_number` includes a region prefix (e.g., `ORD-NA-xxx`, `ORD-EU-xxx`) for human-readable uniqueness.
 
-```sql
--- Global analysis example: Count all orders across regions
-SELECT 'NA' as region, COUNT(*) FROM regional_na.orders
-UNION ALL
-SELECT 'EU' as region, COUNT(*) FROM regional_eu.orders
-UNION ALL
-SELECT 'APAC' as region, COUNT(*) FROM regional_apac.orders;
-```
-
 ## Database Contents
 
 | Database | Tables | Purpose |
 |----------|--------|---------|
-| Global Catalog | 6 | Products, brands, categories, media, attributes, translations |
-| Regional NA | 11 | Users, orders, payments, inventory, addresses, cart, reviews |
-| Regional EU | 11 | Same structure as NA, different data |
-| Regional APAC | 11 | Same structure as NA, different data |
+| Global Catalog | 6 | Products, brands, categories, media |
+| Regional NA | 12 | Users, orders, payments, inventory, addresses, cart, reviews, pricing |
+| Regional EU | 12 | Same structure as NA, different data |
+| Regional APAC | 12 | Same structure as NA, different data |
 
 Each table contains **30+ entries** with realistic test data.
 
 ## Requirements
 
-- Docker Desktop installed and running
+- **Docker Desktop** installed and running
+- **Git** (to clone the repository)
+- No other dependencies required - everything runs in containers!
 
-## Setup Instructions
+## Quick Start (Fresh Setup)
 
-1. Open a terminal and navigate to the project folder
+### 1. Clone the Repository
 
-2. Start all containers:
+```bash
+git clone https://github.com/himel01/zelda.git
+cd zelda
+```
+
+### 2. Start All Services
+
 ```bash
 docker-compose up -d
 ```
 
-3. Verify containers are running:
+This single command:
+- Pulls PostgreSQL 15 image
+- Builds the backend and frontend Docker images
+- Creates 4 databases with all tables and seed data
+- Starts the API server and React frontend
+- Sets up networking between all services
+
+### 3. Wait for Health Checks
+
+The first startup takes 2-3 minutes. Check status:
+
 ```bash
 docker ps
 ```
 
-You should see 6 containers:
-| Container | Port | Purpose |
-|-----------|------|---------|
-| global-catalog-db | 5432 | Product catalog |
-| regional-na-db | 5433 | North America data |
-| regional-eu-db | 5434 | Europe data |
-| regional-apac-db | 5435 | Asia-Pacific data |
-| backend-api | 3000 | REST API server |
-| frontend-app | 3001 | React application |
+Wait until all containers show `healthy` status:
 
-4. Open http://localhost:3001 in your browser
+| Container | Port | Status |
+|-----------|------|--------|
+| global-catalog-db | 5432 | healthy |
+| regional-na-db | 5433 | healthy |
+| regional-eu-db | 5434 | healthy |
+| regional-apac-db | 5435 | healthy |
+| backend-api | 3000 | running |
+| frontend-app | 3001 | running |
+
+### 4. Verify Backend
+
+```bash
+curl http://localhost:3000/health
+```
+
+Should return: `{"status":"ok","databases":{"global":"connected",...}}`
+
+### 5. Open the Application
+
+Open http://localhost:3001 in your browser.
 
 ## User Scenarios
 
-### Scenario 1: Customer Shopping (Chloe)
+### Scenario 1: Customer Shopping
 
-1. Select a region and login as a **customer**
-2. Browse products with regional pricing
-3. Add items to cart
-4. Proceed to checkout and place order
-5. View order history
+1. Select a **region** (NA/EU/APAC)
+2. Login as a **customer** user
+3. Browse products with regional pricing
+4. Add items to cart
+5. Proceed to checkout and place order
+6. View order history in Orders tab
 
-**Demonstrates:** Read from global catalog + regional pricing/inventory
+**Demonstrates:** Read from global catalog + regional pricing/inventory, write to regional orders
 
-### Scenario 2: Vendor Management (Kenji)
+### Scenario 2: Vendor Management
 
-1. Login as a **vendor**
-2. View products with inventory levels
-3. Update stock quantities
-4. Modify regional pricing
+1. Select a region and login as a **vendor**
+2. Automatically redirected to **Vendor Dashboard**
+3. View products with inventory levels
+4. Update stock quantities
+5. Modify regional pricing and discounts
 
-**Demonstrates:** Write operations to regional database (horizontal partitioning)
+**Demonstrates:** Write operations to regional database (inventory, pricing)
 
-### Scenario 3: Cross-Region View (Himel)
+### Scenario 3: Cross-Region View (Employee)
 
 1. Login as an **employee**
-2. Search for a product by SKU
-3. View product data from all 3 regions side-by-side
+2. Automatically redirected to **Replication Demo**
+3. Search for a product by SKU
+4. View product data from all 3 regions side-by-side
+5. Update global product info or sync regional data
 
 **Demonstrates:** Federated query pattern across distributed databases
 
-## Stopping the Application
+## Stopping & Resetting
 
 ```bash
-# Stop containers
+# Stop all containers (data preserved)
 docker-compose down
 
-# Stop and remove all data (fresh start)
+# Stop and remove all data (complete fresh start)
 docker-compose down -v
 docker-compose up -d
 ```
@@ -166,20 +193,141 @@ docker-compose up -d
 
 ```
 zelda/
-├── backend/           # Node.js + Express API server
-├── frontend/          # React application
+├── backend/                  # Node.js + Express API
+│   ├── server.js            # Main entry point
+│   ├── config/
+│   │   └── database.js      # 4 DB connection pools
+│   ├── middleware/
+│   │   └── errorHandler.js  # Centralized error handling
+│   ├── routes/
+│   │   ├── products.js      # Global catalog APIs
+│   │   ├── cart.js          # Regional cart operations
+│   │   ├── orders.js        # Regional order operations
+│   │   ├── vendor.js        # Vendor dashboard APIs
+│   │   └── replication.js   # Cross-region demo APIs
+│   ├── Dockerfile
+│   └── .dockerignore
+├── frontend/                 # React Application
+│   ├── src/
+│   │   ├── App.js           # Main app with routing
+│   │   ├── components/
+│   │   │   ├── ProductList.js
+│   │   │   ├── ShoppingCart.js
+│   │   │   ├── OrderManagement.js
+│   │   │   ├── VendorDashboard.js
+│   │   │   ├── ReplicationDemo.js
+│   │   │   └── Shared.js    # Reusable components
+│   │   └── services/
+│   │       └── api.js       # Axios API client
+│   ├── Dockerfile
+│   └── .dockerignore
 ├── database/
-│   ├── global-catalog/   # Product catalog SQL
-│   ├── regional-na/      # North America SQL
-│   ├── regional-eu/      # Europe SQL
-│   └── regional-apac/    # Asia-Pacific SQL
-├── docker-compose.yml    # Container orchestration
-└── test-api.html         # API testing tool
+│   ├── global-catalog/      # Global DB schema + seed data
+│   ├── regional-na/         # NA region schema + seed data
+│   ├── regional-eu/         # EU region schema + seed data
+│   └── regional-apac/       # APAC region schema + seed data
+├── docker-compose.yml       # Complete infrastructure config
+├── .gitignore
+└── test-api.html            # Interactive API testing tool
 ```
 
 ## Tech Stack
 
-- **Databases:** PostgreSQL 15 (4 instances)
-- **Backend:** Node.js + Express
-- **Frontend:** React
-- **Infrastructure:** Docker + Docker Compose
+| Layer | Technology |
+|-------|------------|
+| **Databases** | PostgreSQL 15 (4 instances) |
+| **Backend** | Node.js 18 + Express.js |
+| **Frontend** | React 18 with Hooks |
+| **Infrastructure** | Docker + Docker Compose |
+| **Networking** | Docker Bridge Network |
+
+## API Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/health` | GET | Health check for all databases |
+| `/api/products` | GET | List products from global catalog |
+| `/api/cart/:userId` | GET | Get user's cart (regional) |
+| `/api/cart` | POST | Add item to cart |
+| `/api/orders/:userId` | GET | Get user's orders (regional) |
+| `/api/orders` | POST | Create new order |
+| `/api/vendor/:userId/products` | GET | Vendor's products |
+| `/api/vendor/inventory` | PUT | Update inventory |
+| `/api/replication/product` | GET | Cross-region product view |
+
+## Troubleshooting
+
+### Containers not starting?
+
+```bash
+# Check logs
+docker-compose logs
+
+# Check specific container
+docker logs backend-api
+```
+
+### Database not connecting?
+
+```bash
+# Verify databases are healthy
+docker ps
+
+# Test database connection
+docker exec global-catalog-db psql -U admin -d global_catalog -c "SELECT COUNT(*) FROM products;"
+```
+
+### Frontend not loading?
+
+```bash
+# Check frontend logs
+docker logs frontend-app
+
+# Rebuild frontend
+docker-compose build frontend --no-cache
+docker-compose up -d frontend
+```
+
+### Port conflicts?
+
+If ports 5432-5435, 3000, or 3001 are in use:
+
+```bash
+# Find what's using the port (Windows)
+netstat -ano | findstr :3000
+
+# Or change ports in docker-compose.yml
+```
+
+### Complete Reset
+
+```bash
+docker-compose down -v
+docker system prune -f
+docker-compose up -d
+```
+
+## Testing the API
+
+Open `test-api.html` in a browser for an interactive API testing interface.
+
+Or use curl:
+
+```bash
+# Health check
+curl http://localhost:3000/health
+
+# Get products
+curl http://localhost:3000/api/products?limit=5
+
+# Get cart for user 1 in NA region
+curl "http://localhost:3000/api/cart/1?region=na"
+```
+
+## License
+
+This project is for educational purposes as part of a distributed database course.
+
+---
+
+*Updated: December 2025*

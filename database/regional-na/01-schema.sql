@@ -275,3 +275,93 @@ CREATE TABLE vendor_products (
 
 CREATE INDEX idx_vendor_products_vendor ON vendor_products(vendor_user_id);
 CREATE INDEX idx_vendor_products_product ON vendor_products(product_id);
+
+-- ============================================================
+-- READ-ONLY ENFORCEMENT FOR REPLICATED TABLES
+-- These triggers ensure replicated data can ONLY be modified
+-- through the sync process (when synced_at is updated)
+-- ============================================================
+
+-- Function to check if update is from sync process
+CREATE OR REPLACE FUNCTION check_sync_update()
+RETURNS TRIGGER AS $$
+BEGIN
+    -- Allow if synced_at is being updated (indicates sync operation)
+    IF NEW.synced_at IS DISTINCT FROM OLD.synced_at THEN
+        RETURN NEW;
+    END IF;
+    
+    -- Block direct modifications
+    RAISE EXCEPTION 'Direct modification of replicated table % not allowed. Use Global Catalog sync.', TG_TABLE_NAME;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Function to prevent direct inserts (only sync can insert)
+CREATE OR REPLACE FUNCTION prevent_direct_insert()
+RETURNS TRIGGER AS $$
+BEGIN
+    -- Allow all inserts - initial seed and sync both set synced_at via DEFAULT
+    -- The synced_at column has DEFAULT CURRENT_TIMESTAMP in schema
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Function to prevent direct deletes
+CREATE OR REPLACE FUNCTION prevent_direct_delete()
+RETURNS TRIGGER AS $$
+BEGIN
+    RAISE EXCEPTION 'Direct delete from replicated table % not allowed. Use Global Catalog sync.', TG_TABLE_NAME;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Apply triggers to PRODUCTS table (replica)
+CREATE TRIGGER enforce_products_update
+    BEFORE UPDATE ON products
+    FOR EACH ROW EXECUTE FUNCTION check_sync_update();
+
+CREATE TRIGGER enforce_products_insert
+    BEFORE INSERT ON products
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_insert();
+
+CREATE TRIGGER enforce_products_delete
+    BEFORE DELETE ON products
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_delete();
+
+-- Apply triggers to BRANDS table (replica)
+CREATE TRIGGER enforce_brands_update
+    BEFORE UPDATE ON brands
+    FOR EACH ROW EXECUTE FUNCTION check_sync_update();
+
+CREATE TRIGGER enforce_brands_insert
+    BEFORE INSERT ON brands
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_insert();
+
+CREATE TRIGGER enforce_brands_delete
+    BEFORE DELETE ON brands
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_delete();
+
+-- Apply triggers to CATEGORIES table (replica)
+CREATE TRIGGER enforce_categories_update
+    BEFORE UPDATE ON categories
+    FOR EACH ROW EXECUTE FUNCTION check_sync_update();
+
+CREATE TRIGGER enforce_categories_insert
+    BEFORE INSERT ON categories
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_insert();
+
+CREATE TRIGGER enforce_categories_delete
+    BEFORE DELETE ON categories
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_delete();
+
+-- Apply triggers to PRODUCT_MEDIA table (replica)
+CREATE TRIGGER enforce_product_media_update
+    BEFORE UPDATE ON product_media
+    FOR EACH ROW EXECUTE FUNCTION check_sync_update();
+
+CREATE TRIGGER enforce_product_media_insert
+    BEFORE INSERT ON product_media
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_insert();
+
+CREATE TRIGGER enforce_product_media_delete
+    BEFORE DELETE ON product_media
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_delete();

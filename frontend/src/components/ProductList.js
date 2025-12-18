@@ -1,65 +1,64 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { getProducts, getBrands, getCategories } from "../services/api";
+import { useLoadingState, useFilters } from "../hooks/useShared";
+import { LoadingSpinner, EmptyState } from "./Shared";
 import "./ProductList.css";
 
 function ProductList({ onAddToCart, currentRegion }) {
   const [products, setProducts] = useState([]);
   const [brands, setBrands] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({
+  const { loading, withLoading } = useLoadingState(true);
+  const { filters, updateFilter, resetFilters } = useFilters({
     search: "",
     brand: "",
     category: "",
   });
 
+  const loadData = useCallback(async () => {
+    await withLoading(async () => {
+      try {
+        const [productsRes, brandsRes, categoriesRes] = await Promise.all([
+          getProducts({ limit: 50 }),
+          getBrands(),
+          getCategories(),
+        ]);
+        setProducts(productsRes.data.products);
+        setBrands(brandsRes.data.brands);
+        setCategories(categoriesRes.data.categories);
+      } catch (error) {
+        console.error("Error loading data:", error);
+      }
+    });
+  }, [withLoading]);
+
   useEffect(() => {
     loadData();
-  }, []);
-
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [productsRes, brandsRes, categoriesRes] = await Promise.all([
-        getProducts({ limit: 50 }),
-        getBrands(),
-        getCategories(),
-      ]);
-
-      setProducts(productsRes.data.products);
-      setBrands(brandsRes.data.brands);
-      setCategories(categoriesRes.data.categories);
-    } catch (error) {
-      console.error("Error loading data:", error);
-      alert("Failed to load products");
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [loadData]);
 
   const handleSearch = async () => {
-    try {
-      setLoading(true);
-      const response = await getProducts({
-        search: filters.search,
-        brand: filters.brand,
-        category: filters.category,
-        limit: 50,
-      });
-      setProducts(response.data.products);
-    } catch (error) {
-      console.error("Error searching:", error);
-    } finally {
-      setLoading(false);
-    }
+    await withLoading(async () => {
+      try {
+        const response = await getProducts({
+          search: filters.search,
+          brand: filters.brand,
+          category: filters.category,
+          limit: 50,
+        });
+        setProducts(response.data.products);
+      } catch (error) {
+        console.error("Error searching:", error);
+      }
+    });
   };
 
-  const handleFilterChange = (field, value) => {
-    setFilters((prev) => ({ ...prev, [field]: value }));
+  const handleReset = () => {
+    resetFilters();
+    loadData();
   };
 
   if (loading) {
-    return <div className="loading">Loading products...</div>;
+    return <LoadingSpinner message="Loading products..." />;
   }
 
   return (
@@ -69,13 +68,13 @@ function ProductList({ onAddToCart, currentRegion }) {
           type="text"
           placeholder="Search products..."
           value={filters.search}
-          onChange={(e) => handleFilterChange("search", e.target.value)}
+          onChange={(e) => updateFilter("search", e.target.value)}
           onKeyPress={(e) => e.key === "Enter" && handleSearch()}
         />
 
         <select
           value={filters.brand}
-          onChange={(e) => handleFilterChange("brand", e.target.value)}
+          onChange={(e) => updateFilter("brand", e.target.value)}
         >
           <option value="">All Brands</option>
           {brands.map((brand) => (
@@ -87,7 +86,7 @@ function ProductList({ onAddToCart, currentRegion }) {
 
         <select
           value={filters.category}
-          onChange={(e) => handleFilterChange("category", e.target.value)}
+          onChange={(e) => updateFilter("category", e.target.value)}
         >
           <option value="">All Categories</option>
           {categories.map((cat) => (
@@ -100,7 +99,7 @@ function ProductList({ onAddToCart, currentRegion }) {
         <button onClick={handleSearch} className="search-btn">
           Search
         </button>
-        <button onClick={loadData} className="reset-btn">
+        <button onClick={handleReset} className="reset-btn">
           Reset
         </button>
       </div>
@@ -138,7 +137,13 @@ function ProductList({ onAddToCart, currentRegion }) {
       </div>
 
       {products.length === 0 && (
-        <div className="no-products">No products found</div>
+        <EmptyState 
+          icon="🛍️" 
+          title="No Products Found" 
+          message="Try adjusting your search or filters"
+          action={handleReset}
+          actionText="Reset Filters"
+        />
       )}
     </div>
   );

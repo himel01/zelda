@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import ProductList from "./components/ProductList";
 import ShoppingCart from "./components/ShoppingCart";
 import OrderManagement from "./components/OrderManagement";
@@ -16,27 +16,36 @@ function App() {
   const [cartRefresh, setCartRefresh] = useState(0);
   const [cartItems, setCartItems] = useState([]);
 
-  useEffect(() => {
-    if (user && isLoggedIn) {
-      loadCartItems();
-    }
-  }, [user, currentRegion, cartRefresh, isLoggedIn]);
-
-  const loadCartItems = async () => {
+  const loadCartItems = useCallback(async () => {
+    if (!user) return;
     try {
       const response = await getCart(user.user_id, currentRegion);
       setCartItems(response.data.cart_items || []);
     } catch (error) {
       console.error("Error loading cart items:", error);
     }
-  };
+  }, [user, currentRegion]);
+
+  useEffect(() => {
+    if (user && isLoggedIn) {
+      loadCartItems();
+    }
+  }, [user, isLoggedIn, cartRefresh, loadCartItems]);
 
   const handleLogin = (selectedUser, region) => {
     setUser(selectedUser);
     setCurrentRegion(region);
     setIsLoggedIn(true);
     setCartItems([]);
-    setCurrentView("products");
+    
+    // Redirect based on user type
+    if (selectedUser.user_type === 'vendor') {
+      setCurrentView("vendor");
+    } else if (selectedUser.user_type === 'employee') {
+      setCurrentView("replication");
+    } else {
+      setCurrentView("products");
+    }
   };
 
   const handleLogout = () => {
@@ -108,14 +117,14 @@ function App() {
       </header>
 
       <nav className="app-nav">
-        <button
-          className={currentView === "products" ? "active" : ""}
-          onClick={() => setCurrentView("products")}
-        >
-          Products
-        </button>
         {user.user_type === 'customer' && (
           <>
+            <button
+              className={currentView === "products" ? "active" : ""}
+              onClick={() => setCurrentView("products")}
+            >
+              Products
+            </button>
             <button
               className={currentView === "cart" ? "active" : ""}
               onClick={() => setCurrentView("cart")}
