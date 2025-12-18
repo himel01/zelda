@@ -2,6 +2,72 @@
 -- Contains user data, orders, payments, inventory, and regional pricing
 -- Based on Zelda Shopping Spree Part 1 Design
 
+-- ============================================================
+-- REPLICATED TABLES (from Global Catalog - for eventual consistency)
+-- ============================================================
+
+-- BRANDS Table (Replica)
+CREATE TABLE brands (
+    brand_id INTEGER PRIMARY KEY,
+    brand_name VARCHAR(100) NOT NULL UNIQUE,
+    description TEXT,
+    country_of_origin VARCHAR(100),
+    website_url VARCHAR(255),
+    logo_url VARCHAR(255),
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    synced_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- CATEGORIES Table (Replica)
+CREATE TABLE categories (
+    category_id INTEGER PRIMARY KEY,
+    category_name VARCHAR(100) NOT NULL,
+    parent_category_id INTEGER REFERENCES categories(category_id),
+    description TEXT,
+    image_url VARCHAR(255),
+    display_order INTEGER DEFAULT 0,
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    synced_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- PRODUCTS Table (Replica - no base_price, that's in regional_pricing)
+CREATE TABLE products (
+    product_id INTEGER PRIMARY KEY,
+    sku VARCHAR(50) NOT NULL UNIQUE,
+    brand_id INTEGER REFERENCES brands(brand_id),
+    category_id INTEGER REFERENCES categories(category_id),
+    product_name VARCHAR(255) NOT NULL,
+    weight_kg DECIMAL(8, 2),
+    dimensions_cm VARCHAR(50),
+    is_active BOOLEAN DEFAULT true,
+    global_rating DECIMAL(3, 2) DEFAULT 0.00,
+    review_count INTEGER DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    synced_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- PRODUCT_MEDIA Table (Replica)
+CREATE TABLE product_media (
+    media_id INTEGER PRIMARY KEY,
+    product_id INTEGER REFERENCES products(product_id) ON DELETE CASCADE,
+    media_type VARCHAR(20) NOT NULL CHECK (media_type IN ('image', 'video', '360')),
+    media_url VARCHAR(500) NOT NULL,
+    thumbnail_url VARCHAR(500),
+    display_order INTEGER DEFAULT 0,
+    alt_text VARCHAR(255),
+    is_primary BOOLEAN DEFAULT false,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    synced_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ============================================================
+-- REGIONAL TABLES (Local data)
+-- ============================================================
+
 -- USERS Table
 CREATE TABLE users (
     user_id SERIAL PRIMARY KEY,
@@ -50,7 +116,7 @@ CREATE TABLE payment_methods (
 -- REGIONAL_PRICING Table
 CREATE TABLE regional_pricing (
     pricing_id SERIAL PRIMARY KEY,
-    product_id INTEGER NOT NULL, -- Reference to global catalog
+    product_id INTEGER REFERENCES products(product_id), -- Now FK works!
     regional_price DECIMAL(10, 2) NOT NULL,
     currency VARCHAR(3) NOT NULL,
     tax_rate DECIMAL(5, 2) DEFAULT 0.00,
@@ -80,7 +146,7 @@ CREATE TABLE warehouses (
 CREATE TABLE inventory (
     inventory_id SERIAL PRIMARY KEY,
     warehouse_id INTEGER REFERENCES warehouses(warehouse_id),
-    product_id INTEGER NOT NULL, -- Reference to global catalog
+    product_id INTEGER REFERENCES products(product_id), -- Now FK works!
     quantity_available INTEGER NOT NULL DEFAULT 0,
     quantity_reserved INTEGER NOT NULL DEFAULT 0,
     reorder_level INTEGER DEFAULT 10,
@@ -113,7 +179,7 @@ CREATE TABLE orders (
 CREATE TABLE order_items (
     order_item_id SERIAL PRIMARY KEY,
     order_id INTEGER REFERENCES orders(order_id) ON DELETE CASCADE,
-    product_id INTEGER NOT NULL, -- Reference to global catalog
+    product_id INTEGER REFERENCES products(product_id), -- Now FK works!
     product_name VARCHAR(255) NOT NULL,
     sku VARCHAR(50) NOT NULL,
     quantity INTEGER NOT NULL,
@@ -142,7 +208,7 @@ CREATE TABLE payments (
 -- REVIEWS Table (Regional - moderated in home region)
 CREATE TABLE reviews (
     review_id SERIAL PRIMARY KEY,
-    product_id INTEGER NOT NULL, -- Reference to global catalog
+    product_id INTEGER REFERENCES products(product_id), -- Now FK works!
     user_id INTEGER REFERENCES users(user_id),
     order_id INTEGER REFERENCES orders(order_id),
     rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
@@ -159,7 +225,7 @@ CREATE TABLE reviews (
 CREATE TABLE shopping_cart (
     cart_id SERIAL PRIMARY KEY,
     user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
-    product_id INTEGER NOT NULL, -- Reference to global catalog
+    product_id INTEGER REFERENCES products(product_id), -- Now FK works!
     quantity INTEGER NOT NULL DEFAULT 1,
     added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -183,3 +249,29 @@ CREATE INDEX idx_payments_order ON payments(order_id);
 CREATE INDEX idx_reviews_product ON reviews(product_id);
 CREATE INDEX idx_reviews_user ON reviews(user_id);
 CREATE INDEX idx_shopping_cart_user ON shopping_cart(user_id);
+
+-- Indexes for replicated tables
+CREATE INDEX idx_products_brand ON products(brand_id);
+CREATE INDEX idx_products_category ON products(category_id);
+CREATE INDEX idx_products_sku ON products(sku);
+CREATE INDEX idx_product_media_product ON product_media(product_id);
+CREATE INDEX idx_categories_parent ON categories(parent_category_id);
+
+-- ============================================================
+-- VENDOR-PRODUCT RELATIONSHIP (Issue 2)
+-- ============================================================
+
+-- VENDOR_PRODUCTS Junction Table
+-- Links vendors (users with user_type='vendor') to products they sell
+CREATE TABLE vendor_products (
+    vendor_product_id SERIAL PRIMARY KEY,
+    vendor_user_id INTEGER NOT NULL REFERENCES users(user_id),
+    product_id INTEGER NOT NULL REFERENCES products(product_id),
+    commission_rate DECIMAL(5, 2) DEFAULT 10.00,
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(vendor_user_id, product_id)
+);
+
+CREATE INDEX idx_vendor_products_vendor ON vendor_products(vendor_user_id);
+CREATE INDEX idx_vendor_products_product ON vendor_products(product_id);

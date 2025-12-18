@@ -1,6 +1,194 @@
 -- Seed Data for Regional North America Database
 -- 30+ entries per table as required
 
+-- ============================================================
+-- REPLICATED DATA (from Global Catalog)
+-- These tables are replicas for eventual consistency demonstration
+-- ============================================================
+
+-- Insert 35 Brands (Replica from Global Catalog)
+INSERT INTO brands (brand_id, brand_name, description, country_of_origin, website_url, is_active) VALUES
+(1, 'TechNova', 'Leading electronics and gadgets manufacturer', 'United States', 'https://technova.com', true),
+(2, 'StyleHub', 'Fashion forward clothing and accessories', 'Italy', 'https://stylehub.com', true),
+(3, 'HomeComfort', 'Quality furniture and home decor', 'Sweden', 'https://homecomfort.com', true),
+(4, 'FitLife', 'Sports equipment and fitness gear', 'Germany', 'https://fitlife.com', true),
+(5, 'BeautyEssence', 'Premium beauty and skincare products', 'France', 'https://beautyessence.com', true),
+(6, 'BookWorld', 'Publishing house for diverse literature', 'United Kingdom', 'https://bookworld.com', true),
+(7, 'ToyLand', 'Creative and educational toys', 'Japan', 'https://toyland.com', true),
+(8, 'AutoPro', 'Automotive parts and accessories', 'United States', 'https://autopro.com', true),
+(9, 'GreenGarden', 'Gardening tools and outdoor equipment', 'Netherlands', 'https://greengarden.com', true),
+(10, 'PetPalace', 'Pet supplies and accessories', 'Australia', 'https://petpalace.com', true),
+(11, 'MusicMasters', 'Musical instruments and audio equipment', 'United States', 'https://musicmasters.com', true),
+(12, 'CraftCorner', 'Arts, crafts and hobby supplies', 'United Kingdom', 'https://craftcorner.com', true),
+(13, 'OfficeElite', 'Business and office supplies', 'United States', 'https://officeelite.com', true),
+(14, 'KitchenKing', 'Kitchen appliances and cookware', 'Germany', 'https://kitchenking.com', true),
+(15, 'GameZone', 'Video games and gaming accessories', 'Japan', 'https://gamezone.com', true),
+(16, 'WatchWorks', 'Luxury and fashion watches', 'Switzerland', 'https://watchworks.com', true),
+(17, 'JewelCraft', 'Fine jewelry and accessories', 'India', 'https://jewelcraft.com', true),
+(18, 'LuggagePro', 'Travel bags and luggage', 'United States', 'https://luggagepro.com', true),
+(19, 'BabyBliss', 'Baby products and essentials', 'Sweden', 'https://babybliss.com', true),
+(20, 'HealthPlus', 'Health and wellness products', 'Canada', 'https://healthplus.com', true),
+(21, 'EcoFriendly', 'Sustainable and eco-friendly products', 'Denmark', 'https://ecofriendly.com', true),
+(22, 'TechAccessories', 'Smartphone and computer accessories', 'China', 'https://techaccessories.com', true),
+(23, 'OutdoorAdventure', 'Camping and hiking gear', 'United States', 'https://outdooradventure.com', true),
+(24, 'SmartHome', 'Home automation and IoT devices', 'United States', 'https://smarthome.com', true),
+(25, 'VintageCollector', 'Vintage and collectible items', 'United Kingdom', 'https://vintagecollector.com', true),
+(26, 'ArtisanCrafts', 'Handmade artisan products', 'Mexico', 'https://artisancrafts.com', true),
+(27, 'SpeedRacer', 'Racing simulation and equipment', 'Italy', 'https://speedracer.com', true),
+(28, 'ChefPro', 'Professional chef tools and equipment', 'France', 'https://chefpro.com', true),
+(29, 'PhotoVision', 'Cameras and photography equipment', 'Japan', 'https://photovision.com', true),
+(30, 'SoundWave', 'High-end audio and speakers', 'United Kingdom', 'https://soundwave.com', true),
+(31, 'CleanEase', 'Cleaning supplies and equipment', 'Germany', 'https://cleanease.com', true),
+(32, 'PartyTime', 'Party supplies and decorations', 'United States', 'https://partytime.com', true),
+(33, 'SchoolSupply', 'Educational materials and school supplies', 'United States', 'https://schoolsupply.com', true),
+(34, 'LuxuryLiving', 'Premium lifestyle products', 'United Arab Emirates', 'https://luxuryliving.com', true),
+(35, 'TravelEssentials', 'Travel accessories and gadgets', 'Singapore', 'https://travelessentials.com', true);
+
+-- Insert 32 Categories (Replica from Global Catalog)
+INSERT INTO categories (category_id, category_name, parent_category_id, description, display_order) VALUES
+(1, 'Electronics', NULL, 'Electronic devices and gadgets', 1),
+(2, 'Fashion', NULL, 'Clothing and fashion accessories', 2),
+(3, 'Home & Garden', NULL, 'Home decor and garden supplies', 3),
+(4, 'Sports & Outdoors', NULL, 'Sports equipment and outdoor gear', 4),
+(5, 'Beauty & Personal Care', NULL, 'Beauty and personal care products', 5),
+(6, 'Books & Media', NULL, 'Books, movies, and music', 6),
+(7, 'Toys & Games', NULL, 'Toys and gaming products', 7),
+(8, 'Automotive', NULL, 'Car parts and accessories', 8),
+(9, 'Smartphones', 1, 'Mobile phones and accessories', 1),
+(10, 'Laptops & Computers', 1, 'Computing devices', 2),
+(11, 'Cameras', 1, 'Photography equipment', 3),
+(12, 'Audio & Headphones', 1, 'Audio devices', 4),
+(13, 'Mens Fashion', 2, 'Mens clothing and accessories', 1),
+(14, 'Womens Fashion', 2, 'Womens clothing and accessories', 2),
+(15, 'Kids Fashion', 2, 'Childrens clothing', 3),
+(16, 'Shoes', 2, 'Footwear for all', 4),
+(17, 'Furniture', 3, 'Home furniture', 1),
+(18, 'Kitchen & Dining', 3, 'Kitchen appliances and dining', 2),
+(19, 'Garden Tools', 3, 'Gardening equipment', 3),
+(20, 'Home Decor', 3, 'Decorative items', 4),
+(21, 'Fitness Equipment', 4, 'Exercise and fitness gear', 1),
+(22, 'Outdoor Recreation', 4, 'Camping and outdoor activities', 2),
+(23, 'Team Sports', 4, 'Sports team equipment', 3),
+(24, 'Skincare', 5, 'Skin care products', 1),
+(25, 'Makeup', 5, 'Cosmetics and makeup', 2),
+(26, 'Hair Care', 5, 'Hair products', 3),
+(27, 'Fiction Books', 6, 'Fiction literature', 1),
+(28, 'Non-Fiction Books', 6, 'Non-fiction literature', 2),
+(29, 'Board Games', 7, 'Board and card games', 1),
+(30, 'Video Games', 7, 'Console and PC games', 2),
+(31, 'Action Figures', 7, 'Collectible figures', 3),
+(32, 'Car Accessories', 8, 'Interior and exterior accessories', 1);
+
+-- Insert 50 Products (Replica from Global Catalog - no base_price, that's in regional_pricing)
+INSERT INTO products (product_id, sku, brand_id, category_id, product_name, weight_kg, dimensions_cm, global_rating, review_count) VALUES
+(1, 'TECH-PHONE-001', 1, 9, 'TechNova X1 Smartphone', 0.18, '15x7x0.8', 4.5, 1250),
+(2, 'TECH-PHONE-002', 1, 9, 'TechNova X1 Pro Smartphone', 0.19, '16x7.5x0.8', 4.7, 890),
+(3, 'TECH-LAPTOP-001', 1, 10, 'TechNova UltraBook 15', 1.8, '35x24x1.8', 4.6, 567),
+(4, 'TECH-LAPTOP-002', 1, 10, 'TechNova Gaming Laptop', 2.3, '40x28x2.5', 4.8, 432),
+(5, 'FASHION-SHIRT-001', 2, 13, 'StyleHub Classic Shirt', 0.25, '40x30x5', 4.2, 345),
+(6, 'FASHION-DRESS-001', 2, 14, 'StyleHub Evening Dress', 0.4, '45x35x8', 4.6, 678),
+(7, 'FASHION-JEANS-001', 2, 13, 'StyleHub Denim Jeans', 0.6, '40x30x10', 4.4, 892),
+(8, 'FASHION-SHOES-001', 2, 16, 'StyleHub Running Shoes', 0.8, '35x25x12', 4.3, 543),
+(9, 'HOME-SOFA-001', 3, 17, 'HomeComfort Luxury Sofa', 85.0, '220x90x85', 4.7, 234),
+(10, 'HOME-TABLE-001', 3, 17, 'HomeComfort Dining Table', 45.0, '180x90x75', 4.5, 189),
+(11, 'HOME-CHAIR-001', 3, 17, 'HomeComfort Office Chair', 15.0, '65x65x120', 4.4, 456),
+(12, 'HOME-LAMP-001', 3, 20, 'HomeComfort Designer Lamp', 2.5, '30x30x50', 4.3, 321),
+(13, 'FIT-TREAD-001', 4, 21, 'FitLife Treadmill Pro', 75.0, '180x80x140', 4.6, 278),
+(14, 'FIT-BIKE-001', 4, 21, 'FitLife Exercise Bike', 35.0, '120x60x140', 4.4, 345),
+(15, 'FIT-DUMBBELL-001', 4, 21, 'FitLife Adjustable Dumbbells', 20.0, '40x20x20', 4.7, 567),
+(16, 'FIT-YOGA-001', 4, 21, 'FitLife Yoga Mat Premium', 1.2, '180x60x0.6', 4.5, 890),
+(17, 'BEAUTY-CREAM-001', 5, 24, 'BeautyEssence Anti-Aging Cream', 0.15, '8x8x8', 4.6, 1234),
+(18, 'BEAUTY-SERUM-001', 5, 24, 'BeautyEssence Vitamin C Serum', 0.1, '5x5x12', 4.7, 987),
+(19, 'BEAUTY-LIPSTICK-001', 5, 25, 'BeautyEssence Matte Lipstick', 0.05, '2x2x8', 4.4, 654),
+(20, 'BEAUTY-SHAMPOO-001', 5, 26, 'BeautyEssence Repair Shampoo', 0.4, '7x7x20', 4.5, 789),
+(21, 'BOOK-NOVEL-001', 6, 27, 'The Silent Echo - Mystery Novel', 0.4, '20x13x3', 4.8, 2345),
+(22, 'BOOK-NOVEL-002', 6, 27, 'Dragons of Winter - Fantasy', 0.45, '21x14x3.5', 4.9, 3456),
+(23, 'BOOK-GUIDE-001', 6, 28, 'Complete Guide to Programming', 0.8, '24x18x4', 4.7, 890),
+(24, 'BOOK-COOK-001', 6, 28, 'Mastering Italian Cuisine', 0.9, '28x22x3', 4.6, 567),
+(25, 'TOY-LEGO-001', 7, 29, 'ToyLand Building Blocks Set', 2.5, '40x30x15', 4.8, 1234),
+(26, 'TOY-DOLL-001', 7, 31, 'ToyLand Princess Doll', 0.3, '30x15x10', 4.5, 678),
+(27, 'TOY-PUZZLE-001', 7, 29, 'ToyLand 1000 Piece Puzzle', 0.8, '35x25x5', 4.6, 432),
+(28, 'GAME-PS5-001', 15, 30, 'GameZone Action Adventure', 0.1, '17x13x1.5', 4.7, 2890),
+(29, 'GAME-XBOX-001', 15, 30, 'GameZone Racing Simulator', 0.1, '17x13x1.5', 4.6, 1890),
+(30, 'GAME-BOARD-001', 15, 29, 'GameZone Strategy Board Game', 1.5, '30x30x8', 4.8, 987),
+(31, 'AUTO-MAT-001', 8, 32, 'AutoPro Floor Mats Set', 3.5, '50x35x10', 4.4, 345),
+(32, 'AUTO-COVER-001', 8, 32, 'AutoPro Car Cover XL', 2.8, '40x30x15', 4.3, 234),
+(33, 'GARDEN-MOWER-001', 9, 19, 'GreenGarden Lawn Mower', 25.0, '120x60x100', 4.5, 456),
+(34, 'GARDEN-TOOL-001', 9, 19, 'GreenGarden Tool Set', 5.0, '60x40x15', 4.6, 567),
+(35, 'PET-FOOD-001', 10, 3, 'PetPalace Premium Dog Food 15kg', 15.0, '50x35x20', 4.7, 1890),
+(36, 'PET-TOY-001', 10, 3, 'PetPalace Chew Toy Set', 0.5, '25x15x10', 4.5, 678),
+(37, 'MUSIC-GUITAR-001', 11, 6, 'MusicMasters Acoustic Guitar', 3.5, '110x40x15', 4.8, 432),
+(38, 'MUSIC-PIANO-001', 11, 6, 'MusicMasters Digital Piano', 45.0, '140x40x15', 4.9, 234),
+(39, 'OFFICE-DESK-001', 13, 17, 'OfficeElite Standing Desk', 35.0, '150x75x10', 4.6, 567),
+(40, 'OFFICE-PRINTER-001', 13, 10, 'OfficeElite Laser Printer', 12.0, '45x40x35', 4.4, 789),
+(41, 'KITCHEN-MIXER-001', 14, 18, 'KitchenKing Stand Mixer', 8.5, '35x30x40', 4.7, 890),
+(42, 'KITCHEN-KNIFE-001', 14, 18, 'KitchenKing Chef Knife Set', 1.5, '40x25x8', 4.8, 1234),
+(43, 'WATCH-SMART-001', 16, 1, 'WatchWorks SmartWatch Pro', 0.08, '5x5x1.5', 4.6, 2345),
+(44, 'WATCH-LUXURY-001', 16, 1, 'WatchWorks Luxury Timepiece', 0.15, '6x6x2', 4.9, 567),
+(45, 'JEWEL-RING-001', 17, 2, 'JewelCraft Diamond Ring', 0.01, '5x5x3', 4.8, 123),
+(46, 'JEWEL-NECK-001', 17, 2, 'JewelCraft Pearl Necklace', 0.05, '20x15x5', 4.7, 234),
+(47, 'LUGGAGE-SUIT-001', 18, 8, 'LuggagePro Travel Suitcase', 4.5, '75x50x30', 4.5, 890),
+(48, 'BABY-STROLL-001', 19, 3, 'BabyBliss Premium Stroller', 12.0, '100x60x110', 4.7, 456),
+(49, 'HEALTH-VITA-001', 20, 5, 'HealthPlus Multivitamin 90ct', 0.2, '8x8x12', 4.6, 1890),
+(50, 'CAMERA-DSLR-001', 29, 11, 'PhotoVision DSLR Camera Pro', 1.2, '15x12x10', 4.8, 678);
+
+-- Insert Product Media (Replica from Global Catalog)
+INSERT INTO product_media (media_id, product_id, media_type, media_url, thumbnail_url, display_order, is_primary) VALUES
+(1, 1, 'image', 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=100&h=100&fit=crop', 1, true),
+(2, 2, 'image', 'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=100&h=100&fit=crop', 1, true),
+(3, 3, 'image', 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=100&h=100&fit=crop', 1, true),
+(4, 4, 'image', 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=100&h=100&fit=crop', 1, true),
+(5, 5, 'image', 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=100&h=100&fit=crop', 1, true),
+(6, 6, 'image', 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=100&h=100&fit=crop', 1, true),
+(7, 7, 'image', 'https://images.unsplash.com/photo-1542272604-787c3835535d?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1542272604-787c3835535d?w=100&h=100&fit=crop', 1, true),
+(8, 8, 'image', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=100&h=100&fit=crop', 1, true),
+(9, 9, 'image', 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=100&h=100&fit=crop', 1, true),
+(10, 10, 'image', 'https://images.unsplash.com/photo-1617806118233-18e1de247200?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1617806118233-18e1de247200?w=100&h=100&fit=crop', 1, true),
+(11, 11, 'image', 'https://images.unsplash.com/photo-1580480055273-228ff5388ef8?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1580480055273-228ff5388ef8?w=100&h=100&fit=crop', 1, true),
+(12, 12, 'image', 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=100&h=100&fit=crop', 1, true),
+(13, 13, 'image', 'https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=100&h=100&fit=crop', 1, true),
+(14, 14, 'image', 'https://images.unsplash.com/photo-1520877880798-5ee004e3f11e?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1520877880798-5ee004e3f11e?w=100&h=100&fit=crop', 1, true),
+(15, 15, 'image', 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=100&h=100&fit=crop', 1, true),
+(16, 16, 'image', 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=100&h=100&fit=crop', 1, true),
+(17, 17, 'image', 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=100&h=100&fit=crop', 1, true),
+(18, 18, 'image', 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=100&h=100&fit=crop', 1, true),
+(19, 19, 'image', 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=100&h=100&fit=crop', 1, true),
+(20, 20, 'image', 'https://images.unsplash.com/photo-1526947425960-945c6e72858f?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1526947425960-945c6e72858f?w=100&h=100&fit=crop', 1, true),
+(21, 21, 'image', 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=100&h=100&fit=crop', 1, true),
+(22, 22, 'image', 'https://images.unsplash.com/photo-1535905557558-afc4877a26fc?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1535905557558-afc4877a26fc?w=100&h=100&fit=crop', 1, true),
+(23, 23, 'image', 'https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1532012197267-da84d127e765?w=100&h=100&fit=crop', 1, true),
+(24, 24, 'image', 'https://images.unsplash.com/photo-1466637574441-749b8f19452f?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1466637574441-749b8f19452f?w=100&h=100&fit=crop', 1, true),
+(25, 25, 'image', 'https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=100&h=100&fit=crop', 1, true),
+(26, 26, 'image', 'https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1558060370-d644479cb6f7?w=100&h=100&fit=crop', 1, true),
+(27, 27, 'image', 'https://images.unsplash.com/photo-1611996575749-79a3a250f948?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1611996575749-79a3a250f948?w=100&h=100&fit=crop', 1, true),
+(28, 28, 'image', 'https://images.unsplash.com/photo-1493711662062-fa541f7f897a?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1493711662062-fa541f7f897a?w=100&h=100&fit=crop', 1, true),
+(29, 29, 'image', 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=100&h=100&fit=crop', 1, true),
+(30, 30, 'image', 'https://images.unsplash.com/photo-1606503153255-59d8b8b82176?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1606503153255-59d8b8b82176?w=100&h=100&fit=crop', 1, true),
+(31, 31, 'image', 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=100&h=100&fit=crop', 1, true),
+(32, 32, 'image', 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=100&h=100&fit=crop', 1, true),
+(33, 33, 'image', 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=100&h=100&fit=crop', 1, true),
+(34, 34, 'image', 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=100&h=100&fit=crop', 1, true),
+(35, 35, 'image', 'https://images.unsplash.com/photo-1568640347023-a616a30bc3bd?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1568640347023-a616a30bc3bd?w=100&h=100&fit=crop', 1, true),
+(36, 36, 'image', 'https://images.unsplash.com/photo-1535591273668-578e31182c4f?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1535591273668-578e31182c4f?w=100&h=100&fit=crop', 1, true),
+(37, 37, 'image', 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=100&h=100&fit=crop', 1, true),
+(38, 38, 'image', 'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=100&h=100&fit=crop', 1, true),
+(39, 39, 'image', 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?w=100&h=100&fit=crop', 1, true),
+(40, 40, 'image', 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1612815154858-60aa4c59eaa6?w=100&h=100&fit=crop', 1, true),
+(41, 41, 'image', 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=100&h=100&fit=crop', 1, true),
+(42, 42, 'image', 'https://images.unsplash.com/photo-1593618998160-e34014e67546?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1593618998160-e34014e67546?w=100&h=100&fit=crop', 1, true),
+(43, 43, 'image', 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=100&h=100&fit=crop', 1, true),
+(44, 44, 'image', 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=100&h=100&fit=crop', 1, true),
+(45, 45, 'image', 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=100&h=100&fit=crop', 1, true),
+(46, 46, 'image', 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=100&h=100&fit=crop', 1, true),
+(47, 47, 'image', 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=100&h=100&fit=crop', 1, true),
+(48, 48, 'image', 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=100&h=100&fit=crop', 1, true),
+(49, 49, 'image', 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=100&h=100&fit=crop', 1, true),
+(50, 50, 'image', 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&h=400&fit=crop', 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=100&h=100&fit=crop', 1, true);
+
+-- ============================================================
+-- REGIONAL DATA (Local to this region)
+-- ============================================================
+
 -- Insert 35 Users
 INSERT INTO users (email, password_hash, first_name, last_name, phone_number, date_of_birth, user_type) VALUES
 ('john.smith@email.com', '$2b$10$abcdefghijklmnopqrstuv', 'John', 'Smith', '+1-555-0101', '1990-05-15', 'customer'),
@@ -376,3 +564,28 @@ INSERT INTO shopping_cart (user_id, product_id, quantity) VALUES
 (25, 33, 1),
 (27, 1, 1),
 (29, 2, 1);
+
+-- ============================================================
+-- VENDOR-PRODUCT RELATIONSHIPS (Issue 2)
+-- ============================================================
+-- Alex Tech (user_id=31) sells electronics (products 1-4, 43-44, 50)
+-- Maria Fashion (user_id=32) sells fashion & home (products 5-12)
+
+INSERT INTO vendor_products (vendor_user_id, product_id, commission_rate, is_active) VALUES
+-- Alex Tech - Electronics vendor
+(31, 1, 12.00, true),   -- TechNova X1 Smartphone
+(31, 2, 12.00, true),   -- TechNova X1 Pro Smartphone
+(31, 3, 10.00, true),   -- TechNova UltraBook 15
+(31, 4, 10.00, true),   -- TechNova Gaming Laptop
+(31, 43, 15.00, true),  -- WatchWorks SmartWatch Pro
+(31, 44, 8.00, true),   -- WatchWorks Luxury Timepiece
+(31, 50, 11.00, true),  -- PhotoVision DSLR Camera Pro
+-- Maria Fashion - Fashion & Home vendor
+(32, 5, 20.00, true),   -- StyleHub Classic Shirt
+(32, 6, 18.00, true),   -- StyleHub Evening Dress
+(32, 7, 20.00, true),   -- StyleHub Denim Jeans
+(32, 8, 18.00, true),   -- StyleHub Running Shoes
+(32, 9, 8.00, true),    -- HomeComfort Luxury Sofa
+(32, 10, 10.00, true),  -- HomeComfort Dining Table
+(32, 11, 12.00, true),  -- HomeComfort Office Chair
+(32, 12, 15.00, true);  -- HomeComfort Designer Lamp

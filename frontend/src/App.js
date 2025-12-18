@@ -3,6 +3,8 @@ import ProductList from "./components/ProductList";
 import ShoppingCart from "./components/ShoppingCart";
 import OrderManagement from "./components/OrderManagement";
 import LoginScreen from "./components/LoginScreen";
+import VendorDashboard from "./components/VendorDashboard";
+import ReplicationDemo from "./components/ReplicationDemo";
 import { addToCart, getCart } from "./services/api";
 import "./App.css";
 
@@ -112,18 +114,38 @@ function App() {
         >
           Products
         </button>
-        <button
-          className={currentView === "cart" ? "active" : ""}
-          onClick={() => setCurrentView("cart")}
-        >
-          Cart {cartItems.length > 0 && `(${cartItems.length})`}
-        </button>
-        <button
-          className={currentView === "orders" ? "active" : ""}
-          onClick={() => setCurrentView("orders")}
-        >
-          Orders
-        </button>
+        {user.user_type === 'customer' && (
+          <>
+            <button
+              className={currentView === "cart" ? "active" : ""}
+              onClick={() => setCurrentView("cart")}
+            >
+              Cart {cartItems.length > 0 && `(${cartItems.length})`}
+            </button>
+            <button
+              className={currentView === "orders" ? "active" : ""}
+              onClick={() => setCurrentView("orders")}
+            >
+              Orders
+            </button>
+          </>
+        )}
+        {user.user_type === 'vendor' && (
+          <button
+            className={currentView === "vendor" ? "active" : ""}
+            onClick={() => setCurrentView("vendor")}
+          >
+            🏪 Vendor Dashboard
+          </button>
+        )}
+        {user.user_type === 'employee' && (
+          <button
+            className={currentView === "replication" ? "active" : ""}
+            onClick={() => setCurrentView("replication")}
+          >
+            🔄 Replication Demo
+          </button>
+        )}
       </nav>
 
       <main className="app-main">
@@ -134,7 +156,7 @@ function App() {
           />
         )}
 
-        {currentView === "cart" && (
+        {currentView === "cart" && user.user_type === 'customer' && (
           <ShoppingCart
             userId={user?.user_id}
             region={currentRegion}
@@ -143,11 +165,26 @@ function App() {
           />
         )}
 
-        {currentView === "orders" && (
+        {currentView === "orders" && user.user_type === 'customer' && (
           <OrderManagement
             userId={user?.user_id}
             region={currentRegion}
             cartItems={cartItems}
+          />
+        )}
+
+        {currentView === "vendor" && user.user_type === 'vendor' && (
+          <VendorDashboard
+            user={user}
+            region={currentRegion}
+            apiUrl={process.env.REACT_APP_API_URL || 'http://localhost:3000'}
+          />
+        )}
+
+        {currentView === "replication" && user.user_type === 'employee' && (
+          <ReplicationDemo
+            user={user}
+            apiUrl={process.env.REACT_APP_API_URL || 'http://localhost:3000'}
           />
         )}
       </main>
