@@ -224,4 +224,105 @@ router.post("/sync-noncritical/:region", asyncHandler(async (req, res) => {
   });
 }));
 
+// Test trigger - attempt direct update (should fail)
+router.post("/test-trigger/direct", asyncHandler(async (req, res) => {
+  const { region, product_id } = req.body;
+  const regionalDB = getRegionalDB(region || 'na');
+  const pid = product_id || 1;
+
+  if (!regionalDB) {
+    throw new AppError("Invalid region", 400);
+  }
+
+  const sqlQuery = `UPDATE products SET product_name = 'X' WHERE id = ${pid};`;
+
+  try {
+    // Attempt direct update WITHOUT synced_at - trigger should block this
+    await regionalDB.query(
+      `UPDATE products SET product_name = 'TRIGGER-TEST-BLOCKED' WHERE product_id = $1`,
+      [pid]
+    );
+    
+    // If we get here, trigger didn't work (shouldn't happen)
+    res.json({
+      success: true,
+      blocked: false,
+      query_executed: sqlQuery,
+      message: "⚠️ Update succeeded - trigger may not be active"
+    });
+  } catch (err) {
+    // Expected! Trigger blocked the update
+    res.json({
+      success: true,
+      blocked: true,
+      query_executed: sqlQuery,
+      trigger_name: "check_sync_update()",
+      error_message: err.message,
+      message: "🛡️ TRIGGER BLOCKED: Direct modification prevented!"
+    });
+  }
+}));
+
+// Test trigger - attempt sync update (should succeed)
+router.post("/test-trigger/sync", asyncHandler(async (req, res) => {
+  const { region, product_id } = req.body;
+  const regionalDB = getRegionalDB(region || 'na');
+  const pid = product_id || 1;
+
+  if (!regionalDB) {
+    throw new AppError("Invalid region", 400);
+  }
+
+  // Get current product name from global
+  const globalResult = await globalCatalogDB.query(
+    `SELECT product_name FROM products WHERE product_id = $1`,
+    [pid]
+  );
+
+  if (globalResult.rowCount === 0) {
+    throw new AppError("Product not found", 404);
+  }
+
+  const originalName = globalResult.rows[0].product_name;
+  const sqlQuery = `UPDATE products SET product_name = 'X', synced_at = NOW() WHERE id = ${pid};`;
+
+  // Update WITH synced_at - trigger should allow this
+  await regionalDB.query(
+    `UPDATE products SET product_name = $1, synced_at = CURRENT_TIMESTAMP WHERE product_id = $2`,
+    [originalName, pid]
+  );
+
+  res.json({
+    success: true,
+    blocked: false,
+    query_executed: sqlQuery,
+    message: "✅ SYNC UPDATE ALLOWED: Update with synced_at succeeded!",
+    explanation: "Trigger allows updates when synced_at is modified (indicates legitimate sync operation)"
+  });
+}));
+
+// Get list of triggers in a region
+router.get("/triggers/:region", asyncHandler(async (req, res) => {
+  const { region } = req.params;
+  const regionalDB = getRegionalDB(region);
+
+  if (!regionalDB) {
+    throw new AppError("Invalid region", 400);
+  }
+
+  const result = await regionalDB.query(`
+    SELECT trigger_name, event_manipulation, event_object_table 
+    FROM information_schema.triggers 
+    WHERE trigger_schema = 'public' 
+    ORDER BY event_object_table, event_manipulation
+  `);
+
+  res.json({
+    success: true,
+    region,
+    trigger_count: result.rowCount,
+    triggers: result.rows
+  });
+}));
+
 module.exports = router;

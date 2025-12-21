@@ -4,7 +4,7 @@ import { useLoadingState, useFilters } from "../hooks/useShared";
 import { LoadingSpinner, EmptyState } from "./Shared";
 import "./ProductList.css";
 
-function ProductList({ onAddToCart, currentRegion }) {
+function ProductList({ onAddToCart, currentRegion, userType }) {
   const [products, setProducts] = useState([]);
   const [brands, setBrands] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -19,7 +19,7 @@ function ProductList({ onAddToCart, currentRegion }) {
     await withLoading(async () => {
       try {
         const [productsRes, brandsRes, categoriesRes] = await Promise.all([
-          getProducts({ limit: 50 }),
+          getProducts({ limit: 50, region: currentRegion }),
           getBrands(),
           getCategories(),
         ]);
@@ -30,7 +30,7 @@ function ProductList({ onAddToCart, currentRegion }) {
         console.error("Error loading data:", error);
       }
     });
-  }, [withLoading]);
+  }, [withLoading, currentRegion]);
 
   useEffect(() => {
     loadData();
@@ -44,6 +44,7 @@ function ProductList({ onAddToCart, currentRegion }) {
           brand: filters.brand,
           category: filters.category,
           limit: 50,
+          region: currentRegion,
         });
         setProducts(response.data.products);
       } catch (error) {
@@ -57,12 +58,34 @@ function ProductList({ onAddToCart, currentRegion }) {
     loadData();
   };
 
+  const getRegionInfo = () => {
+    const regions = {
+      na: { name: 'North America', flag: '🇺🇸', currency: 'USD', db: 'regional-na-db' },
+      eu: { name: 'Europe', flag: '🇪🇺', currency: 'EUR', db: 'regional-eu-db' },
+      apac: { name: 'Asia Pacific', flag: '🌏', currency: 'USD', db: 'regional-apac-db' }
+    };
+    return regions[currentRegion] || regions.na;
+  };
+
+  const regionInfo = getRegionInfo();
+
   if (loading) {
     return <LoadingSpinner message="Loading products..." />;
   }
 
   return (
     <div className="product-list-container">
+      <div className="region-indicator">
+        <div className="region-info">
+          <span className="region-flag">{regionInfo.flag}</span>
+          <span className="region-name">{regionInfo.name}</span>
+          <span className="region-currency">({regionInfo.currency})</span>
+        </div>
+        <div className="region-db">
+          <span className="db-label">Data Source:</span>
+          <span className="db-name">{regionInfo.db}</span>
+        </div>
+      </div>
       <div className="filters">
         <input
           type="text"
@@ -123,14 +146,35 @@ function ProductList({ onAddToCart, currentRegion }) {
               <div className="product-rating">
                 ⭐ {product.global_rating} ({product.review_count} reviews)
               </div>
-              <div className="product-price">${product.base_price}</div>
+              <div className="product-price">
+                {product.regional_pricing ? (
+                  <>
+                    {product.regional_pricing.currency === 'EUR' ? '€' : '$'}
+                    {product.regional_pricing.regional_price}
+                    <span className="currency-label"> {product.regional_pricing.currency}</span>
+                  </>
+                ) : (
+                  <>${product.base_price} USD</>
+                )}
+              </div>
+              {product.regional_pricing && (
+                <div className="product-tax">
+                  Tax: {product.regional_pricing.tax_rate}%
+                </div>
+              )}
               <div className="product-sku">SKU: {product.sku}</div>
-              <button
-                className="add-to-cart-btn"
-                onClick={() => onAddToCart(product.product_id)}
-              >
-                Add to Cart
-              </button>
+              {userType === 'customer' ? (
+                <button
+                  className="add-to-cart-btn"
+                  onClick={() => onAddToCart(product.product_id)}
+                >
+                  🛒 Add to Cart
+                </button>
+              ) : (
+                <div className="view-only-badge">
+                  👁️ View Only
+                </div>
+              )}
             </div>
           </div>
         ))}

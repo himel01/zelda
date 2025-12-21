@@ -9,10 +9,14 @@ const { asyncHandler, AppError } = require("../middleware/errorHandler");
 
 // Get all products with pagination and filtering
 router.get("/", asyncHandler(async (req, res) => {
-  const { brand_id, category_id, search, limit = 50, offset = 0 } = req.query;
+  const { brand_id, category_id, search, limit = 50, offset = 0, region = "na" } = req.query;
+  const regionalDB = getRegionalDB(region);
 
   let query = `
-    SELECT p.*, b.brand_name, c.category_name,
+    SELECT p.product_id, p.sku, p.brand_id, p.category_id, p.product_name, 
+           p.base_price, p.weight_kg, p.dimensions_cm, p.is_active, 
+           p.global_rating, p.review_count, p.created_at, p.updated_at,
+           b.brand_name, c.category_name,
            pm.media_url as primary_image
     FROM products p
     LEFT JOIN brands b ON p.brand_id = b.brand_id
@@ -43,7 +47,31 @@ router.get("/", asyncHandler(async (req, res) => {
   params.push(limit, offset);
 
   const result = await globalCatalogDB.query(query, params);
-  res.json({ success: true, products: result.rows, count: result.rowCount });
+  
+  // Fetch regional pricing for all products
+  const productIds = result.rows.map(p => p.product_id);
+  let pricingMap = {};
+  
+  if (productIds.length > 0) {
+    const pricingResult = await regionalDB.query(
+      `SELECT product_id, regional_price, currency, tax_rate, discount_percentage
+       FROM regional_pricing
+       WHERE product_id = ANY($1) AND is_active = true`,
+      [productIds]
+    );
+    pricingMap = pricingResult.rows.reduce((acc, row) => {
+      acc[row.product_id] = row;
+      return acc;
+    }, {});
+  }
+  
+  // Merge regional pricing into products
+  const productsWithPricing = result.rows.map(product => ({
+    ...product,
+    regional_pricing: pricingMap[product.product_id] || null
+  }));
+
+  res.json({ success: true, products: productsWithPricing, count: result.rowCount });
 }));
 
 // Get product by ID with full details

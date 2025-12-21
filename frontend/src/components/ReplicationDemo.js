@@ -10,6 +10,8 @@ const ReplicationDemo = ({ user, apiUrl }) => {
   const [editMode, setEditMode] = useState(null);
   const [formData, setFormData] = useState({});
   const [syncingRegion, setSyncingRegion] = useState(null);
+  const [triggerTest, setTriggerTest] = useState({ loading: false, result: null });
+  const [triggers, setTriggers] = useState([]);
 
   const fetchSkus = useCallback(async () => {
     try {
@@ -29,6 +31,61 @@ const ReplicationDemo = ({ user, apiUrl }) => {
   useEffect(() => {
     fetchSkus();
   }, [fetchSkus]);
+
+  // Fetch triggers on component mount
+  const fetchTriggers = useCallback(async () => {
+    try {
+      const res = await fetch(`${apiUrl}/api/replication/triggers/na`);
+      const data = await res.json();
+      if (data.success) {
+        setTriggers(data.triggers);
+      }
+    } catch (err) {
+      console.error('Error fetching triggers:', err);
+    }
+  }, [apiUrl]);
+
+  useEffect(() => {
+    fetchTriggers();
+  }, [fetchTriggers]);
+
+  // Test direct update (should be blocked by trigger)
+  const testDirectUpdate = async (region) => {
+    setTriggerTest({ loading: true, result: null });
+    try {
+      const res = await fetch(`${apiUrl}/api/replication/test-trigger/direct`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          region, 
+          product_id: productData?.global?.product_id || 1 
+        })
+      });
+      const data = await res.json();
+      setTriggerTest({ loading: false, result: { ...data, type: 'direct', region } });
+    } catch (err) {
+      setTriggerTest({ loading: false, result: { error: err.message, type: 'direct' } });
+    }
+  };
+
+  // Test sync update (should be allowed by trigger)
+  const testSyncUpdate = async (region) => {
+    setTriggerTest({ loading: true, result: null });
+    try {
+      const res = await fetch(`${apiUrl}/api/replication/test-trigger/sync`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          region, 
+          product_id: productData?.global?.product_id || 1 
+        })
+      });
+      const data = await res.json();
+      setTriggerTest({ loading: false, result: { ...data, type: 'sync', region } });
+    } catch (err) {
+      setTriggerTest({ loading: false, result: { error: err.message, type: 'sync' } });
+    }
+  };
 
   const searchProduct = useCallback(async () => {
     if (!selectedSku) return;
@@ -177,6 +234,9 @@ const ReplicationDemo = ({ user, apiUrl }) => {
             <p>Non-critical data like <strong>ratings</strong> and <strong>review counts</strong> update Global only. Regional replicas sync <em>on-demand</em>.</p>
             <div className="concept-badge">Performance &gt; Consistency</div>
           </div>
+        </div>
+        <div className="scope-note">
+          <strong>📋 Production Scope:</strong> In production, this same replication pattern applies to all <strong>35 brands</strong>, <strong>32 categories</strong>, <strong>50 products</strong>, and <strong>9+ product attributes</strong> per item. This demo focuses on key fields for clarity.
         </div>
       </div>
 
@@ -508,6 +568,113 @@ const ReplicationDemo = ({ user, apiUrl }) => {
           </div>
         </>
       )}
+
+      {/* Trigger Protection Demo Section */}
+      <div className="demo-section trigger-section">
+        <h2>🛡️ Database Trigger Protection</h2>
+        <p className="section-desc">
+          Regional databases have <strong>PostgreSQL triggers</strong> that prevent direct modifications to replicated tables.
+          Only sync operations (with <code>synced_at</code> timestamp) are allowed.
+        </p>
+
+        {/* Trigger List */}
+        {triggers.length > 0 && (
+          <div className="trigger-list">
+            <h3>Active Triggers on NA Regional Database:</h3>
+            <div className="trigger-grid">
+              {triggers.map((t, idx) => (
+                <div key={idx} className={`trigger-item ${t.event_manipulation.toLowerCase()}`}>
+                  <span className="trigger-icon">
+                    {t.event_manipulation === 'UPDATE' ? '✏️' : t.event_manipulation === 'DELETE' ? '🗑️' : '➕'}
+                  </span>
+                  <span className="trigger-name">{t.trigger_name}</span>
+                  <span className="trigger-table">{t.event_object_table}</span>
+                  <span className={`trigger-event ${t.event_manipulation.toLowerCase()}-event`}>
+                    {t.event_manipulation}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Test Buttons */}
+        <div className="trigger-test-controls">
+          <h3>🧪 Test Trigger Protection:</h3>
+          <div className="test-buttons">
+            <button 
+              onClick={() => testDirectUpdate('na')} 
+              disabled={triggerTest.loading}
+              className="test-btn direct"
+            >
+              {triggerTest.loading ? '⏳ Testing...' : '❌ Try Direct UPDATE (Should Fail)'}
+            </button>
+            <button 
+              onClick={() => testSyncUpdate('na')} 
+              disabled={triggerTest.loading}
+              className="test-btn sync"
+            >
+              {triggerTest.loading ? '⏳ Testing...' : '✅ Try Sync UPDATE (Should Succeed)'}
+            </button>
+          </div>
+        </div>
+
+        {/* Test Results */}
+        {triggerTest.result && (
+          <div className={`trigger-result ${triggerTest.result.blocked ? 'blocked' : 'allowed'}`}>
+            <div className="result-header">
+              {triggerTest.result.blocked ? (
+                <>
+                  <span className="result-icon">🛡️</span>
+                  <span className="result-title">TRIGGER BLOCKED THE UPDATE!</span>
+                </>
+              ) : (
+                <>
+                  <span className="result-icon">✅</span>
+                  <span className="result-title">UPDATE ALLOWED</span>
+                </>
+              )}
+            </div>
+            <div className="result-details">
+              <p><strong>Test Type:</strong> {triggerTest.result.type === 'direct' ? 'Direct UPDATE (no synced_at)' : 'Sync UPDATE (with synced_at)'}</p>
+              <p><strong>Region:</strong> {triggerTest.result.region?.toUpperCase()}</p>
+              {triggerTest.result.query_executed && (
+                <div className="query-box">
+                  <strong>SQL Query Executed:</strong>
+                  <code>{triggerTest.result.query_executed}</code>
+                </div>
+              )}
+              <p><strong>Message:</strong> {triggerTest.result.message}</p>
+              {triggerTest.result.error_message && (
+                <div className="error-box">
+                  <strong>PostgreSQL Error:</strong>
+                  <code>{triggerTest.result.error_message}</code>
+                </div>
+              )}
+              {triggerTest.result.explanation && (
+                <p className="explanation"><em>{triggerTest.result.explanation}</em></p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Explanation */}
+        <div className="trigger-explanation">
+          <h3>How It Works:</h3>
+          <div className="explanation-grid">
+            <div className="explanation-card blocked">
+              <div className="card-header">❌ Direct UPDATE</div>
+              <code>UPDATE products SET product_name = 'X' WHERE id = 1;</code>
+              <p>→ <strong>BLOCKED</strong> by <code>check_sync_update()</code> trigger</p>
+            </div>
+            <div className="explanation-card allowed">
+              <div className="card-header">✅ Sync UPDATE</div>
+              <code>UPDATE products SET product_name = 'X', synced_at = NOW() WHERE id = 1;</code>
+              <p>→ <strong>ALLOWED</strong> because synced_at changed (legitimate sync)</p>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div className="demo-section architecture">
         <h2>📊 System Architecture</h2>

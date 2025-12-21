@@ -15,6 +15,7 @@ function App() {
   const [user, setUser] = useState(null);
   const [cartRefresh, setCartRefresh] = useState(0);
   const [cartItems, setCartItems] = useState([]);
+  const [checkoutPending, setCheckoutPending] = useState(false);
 
   const loadCartItems = useCallback(async () => {
     if (!user) return;
@@ -73,6 +74,8 @@ function App() {
 
   const handleCheckout = () => {
     setCurrentView("orders");
+    // Trigger checkout flow in OrderManagement
+    setCheckoutPending(true);
   };
 
   const getRegionName = (code) => {
@@ -117,28 +120,33 @@ function App() {
       </header>
 
       <nav className="app-nav">
+        {/* Products tab visible to all users */}
+        <button
+          className={currentView === "products" ? "active" : ""}
+          onClick={() => setCurrentView("products")}
+        >
+          🛍️ Products
+        </button>
+        
+        {/* Cart and Orders only for customers */}
         {user.user_type === 'customer' && (
           <>
-            <button
-              className={currentView === "products" ? "active" : ""}
-              onClick={() => setCurrentView("products")}
-            >
-              Products
-            </button>
             <button
               className={currentView === "cart" ? "active" : ""}
               onClick={() => setCurrentView("cart")}
             >
-              Cart {cartItems.length > 0 && `(${cartItems.length})`}
+              🛒 Cart {cartItems.length > 0 && `(${cartItems.length})`}
             </button>
             <button
               className={currentView === "orders" ? "active" : ""}
               onClick={() => setCurrentView("orders")}
             >
-              Orders
+              📦 Orders
             </button>
           </>
         )}
+        
+        {/* Vendor Dashboard only for vendors */}
         {user.user_type === 'vendor' && (
           <button
             className={currentView === "vendor" ? "active" : ""}
@@ -147,6 +155,8 @@ function App() {
             🏪 Vendor Dashboard
           </button>
         )}
+        
+        {/* Replication Demo only for employees */}
         {user.user_type === 'employee' && (
           <button
             className={currentView === "replication" ? "active" : ""}
@@ -162,6 +172,7 @@ function App() {
           <ProductList
             onAddToCart={handleAddToCart}
             currentRegion={currentRegion}
+            userType={user.user_type}
           />
         )}
 
@@ -171,6 +182,7 @@ function App() {
             region={currentRegion}
             onCheckout={handleCheckout}
             refreshTrigger={cartRefresh}
+            onCartUpdate={() => setCartRefresh((prev) => prev + 1)}
           />
         )}
 
@@ -179,6 +191,11 @@ function App() {
             userId={user?.user_id}
             region={currentRegion}
             cartItems={cartItems}
+            startCheckout={checkoutPending}
+            onCheckoutComplete={() => {
+              setCheckoutPending(false);
+              setCartRefresh((prev) => prev + 1);
+            }}
           />
         )}
 

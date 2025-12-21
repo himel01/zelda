@@ -84,7 +84,10 @@ Additionally, `order_number` includes a region prefix (e.g., `ORD-NA-xxx`, `ORD-
 | Regional EU | 12 | Same structure as NA, different data |
 | Regional APAC | 12 | Same structure as NA, different data |
 
-Each table contains **30+ entries** with realistic test data.
+Each database includes:
+- **50 products** in the global catalog
+- **50 regional pricing entries** per region (with different prices, currencies, and tax rates)
+- **30+ users, orders, and other entities** per region
 
 ## Requirements
 
@@ -175,8 +178,40 @@ Open http://localhost:3001 in your browser.
 3. Search for a product by SKU
 4. View product data from all 3 regions side-by-side
 5. Update global product info or sync regional data
+6. **Test Trigger Protection** - Verify database triggers that protect replicated data
 
-**Demonstrates:** Federated query pattern across distributed databases
+**Demonstrates:** Federated query pattern across distributed databases, trigger-based data protection
+
+## Key Features
+
+### Regional Pricing with Tax Rates
+
+Each region has its own pricing, currency, and tax rates stored in the `regional_pricing` table:
+
+| Region | Currency | Tax Rate | Example |
+|--------|----------|----------|---------|
+| NA | USD | 8.5% | $299.99 + $25.50 tax |
+| EU | EUR | 19% | €269.99 + €51.30 tax |
+| APAC | USD | 10% | $289.99 + $29.00 tax |
+
+The UI displays a **region indicator banner** showing the current region's flag, name, currency, and database source.
+
+### PostgreSQL Triggers for Replicated Data
+
+The system uses **12 PostgreSQL triggers** to protect replicated data from accidental modification:
+
+| Table | Trigger | Purpose |
+|-------|---------|---------|
+| products | before_update_products | Blocks direct updates |
+| brands | before_update_brands | Blocks direct updates |
+| categories | before_update_categories | Blocks direct updates |
+| product_media | before_update_product_media | Blocks direct updates |
+
+**How Triggers Work:**
+- **Direct Update** (blocked): `UPDATE products SET product_name = 'X' WHERE id = 1;`
+- **Sync Update** (allowed): `UPDATE products SET product_name = 'X', synced_at = NOW() WHERE id = 1;`
+
+The trigger function `check_sync_update()` checks if `synced_at` is being modified. If not, the update is rejected to prevent accidental overwrites of replicated data.
 
 ## Stopping & Resetting
 
@@ -204,19 +239,22 @@ zelda/
 │   │   ├── cart.js          # Regional cart operations
 │   │   ├── orders.js        # Regional order operations
 │   │   ├── vendor.js        # Vendor dashboard APIs
-│   │   └── replication.js   # Cross-region demo APIs
+│   │   ├── replication.js   # Cross-region demo APIs
+│   │   ├── auth.js          # User authentication
+│   │   └── admin.js         # Admin operations
 │   ├── Dockerfile
 │   └── .dockerignore
 ├── frontend/                 # React Application
 │   ├── src/
 │   │   ├── App.js           # Main app with routing
 │   │   ├── components/
-│   │   │   ├── ProductList.js
-│   │   │   ├── ShoppingCart.js
-│   │   │   ├── OrderManagement.js
-│   │   │   ├── VendorDashboard.js
-│   │   │   ├── ReplicationDemo.js
-│   │   │   └── Shared.js    # Reusable components
+│   │   │   ├── LoginScreen.js      # User login & region selection
+│   │   │   ├── ProductList.js      # Product catalog with region banner
+│   │   │   ├── ShoppingCart.js     # Cart management
+│   │   │   ├── OrderManagement.js  # Order history & checkout
+│   │   │   ├── VendorDashboard.js  # Vendor inventory & pricing
+│   │   │   ├── ReplicationDemo.js  # Cross-region visualization
+│   │   │   └── Shared.js           # Reusable components
 │   │   └── services/
 │   │       └── api.js       # Axios API client
 │   ├── Dockerfile
@@ -226,6 +264,7 @@ zelda/
 │   ├── regional-na/         # NA region schema + seed data
 │   ├── regional-eu/         # EU region schema + seed data
 │   └── regional-apac/       # APAC region schema + seed data
+├── local/                   # Local development files (video scripts, notes)
 ├── docker-compose.yml       # Complete infrastructure config
 ├── .gitignore
 └── test-api.html            # Interactive API testing tool
@@ -254,6 +293,10 @@ zelda/
 | `/api/vendor/:userId/products` | GET | Vendor's products |
 | `/api/vendor/inventory` | PUT | Update inventory |
 | `/api/replication/product` | GET | Cross-region product view |
+| `/api/replication/test-trigger/direct` | POST | Test direct update (blocked by trigger) |
+| `/api/replication/test-trigger/sync` | POST | Test sync update (allowed) |
+| `/api/auth/users` | GET | Get users by role |
+| `/api/auth/login` | POST | User login |
 
 ## Troubleshooting
 
@@ -327,6 +370,17 @@ curl "http://localhost:3000/api/cart/1?region=na"
 ## License
 
 This project is for educational purposes as part of a distributed database course.
+
+---
+
+## AI Assistance Disclosure
+
+This project was developed with assistance from **GitHub Copilot**, which was used for:
+- Code debugging and error resolution
+- Code suggestions and improvements
+- Documentation assistance
+
+All AI-generated code was reviewed, tested, and validated by us.
 
 ---
 

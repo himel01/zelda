@@ -4,7 +4,7 @@ import { useLoadingState } from "../hooks/useShared";
 import { LoadingSpinner, EmptyState, LoginRequired } from "./Shared";
 import "./ShoppingCart.css";
 
-function ShoppingCart({ userId, region, onCheckout, refreshTrigger }) {
+function ShoppingCart({ userId, region, onCheckout, refreshTrigger, onCartUpdate }) {
   const [cartItems, setCartItems] = useState([]);
   const { loading, withLoading } = useLoadingState(false);
 
@@ -27,7 +27,11 @@ function ShoppingCart({ userId, region, onCheckout, refreshTrigger }) {
   const handleRemove = async (cartId) => {
     try {
       await removeFromCart(cartId, region);
-      loadCart();
+      await loadCart();
+      // Notify parent to update cart count in nav
+      if (onCartUpdate) {
+        onCartUpdate();
+      }
     } catch (error) {
       console.error("Error removing item:", error);
     }

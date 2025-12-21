@@ -4,11 +4,18 @@ import { useLoadingState, useToggle } from "../hooks/useShared";
 import { LoadingSpinner, EmptyState, LoginRequired, Badge } from "./Shared";
 import "./OrderManagement.css";
 
-function OrderManagement({ userId, region, cartItems }) {
+function OrderManagement({ userId, region, cartItems, startCheckout, onCheckoutComplete }) {
   const [orders, setOrders] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const { loading, withLoading } = useLoadingState(false);
   const { value: showCheckout, setTrue: openCheckout, setFalse: closeCheckout } = useToggle(false);
+
+  // Auto-open checkout when coming from cart
+  useEffect(() => {
+    if (startCheckout && cartItems.length > 0) {
+      openCheckout();
+    }
+  }, [startCheckout, cartItems.length, openCheckout]);
 
   const loadOrders = useCallback(async () => {
     if (!userId) return;
@@ -45,12 +52,23 @@ function OrderManagement({ userId, region, cartItems }) {
           alert("Order placed successfully! Order #" + response.data.order.order_number);
           closeCheckout();
           loadOrders();
+          // Notify parent to refresh cart and clear checkout state
+          if (onCheckoutComplete) {
+            onCheckoutComplete();
+          }
         }
       } catch (error) {
         console.error("Error placing order:", error);
         alert("Failed to place order: " + (error.response?.data?.error || error.message));
       }
     });
+  };
+
+  const handleCancelCheckout = () => {
+    closeCheckout();
+    if (onCheckoutComplete) {
+      onCheckoutComplete();
+    }
   };
 
   if (!userId) {
@@ -85,7 +103,7 @@ function OrderManagement({ userId, region, cartItems }) {
             >
               {loading ? "Processing..." : "Place Order"}
             </button>
-            <button className="cancel-btn" onClick={closeCheckout}>
+            <button className="cancel-btn" onClick={handleCancelCheckout}>
               Cancel
             </button>
           </div>
