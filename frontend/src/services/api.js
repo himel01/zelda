@@ -27,8 +27,16 @@ export const getCategories = () => {
 };
 
 // Regional User APIs
+export const getUsers = (region = "na") => {
+  return api.get("/api/auth/users", { params: { region } });
+};
+
 export const login = (email, region = "na") => {
   return api.post("/api/auth/login", { email, region });
+};
+
+export const loginById = (userId, region = "na") => {
+  return api.post("/api/auth/login", { user_id: userId, region });
 };
 
 // Cart APIs

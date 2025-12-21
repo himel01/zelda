@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   # GLOBAL DATABASE: Catalog (Products, Brands, Categories) - PostgreSQL
   global-catalog-db:
@@ -13,7 +11,8 @@ services:
       - "5432:5432"
     volumes:
       - global-catalog-data:/var/lib/postgresql/data
-      - ./database/global-catalog:/docker-entrypoint-initdb.d
+      - ./database/global-catalog/global-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./database/global-catalog/global-seed-data.sql:/docker-entrypoint-initdb.d/02-seed-data.sql
     networks:
       - zelda-network
     healthcheck:
@@ -34,7 +33,9 @@ services:
       - "5433:5432"
     volumes:
       - regional-na-data:/var/lib/postgresql/data
-      - ./database/regional-na:/docker-entrypoint-initdb.d
+      - ./database/common/regional-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./database/common/replicated-seed-data.sql:/docker-entrypoint-initdb.d/02-replicated-seed.sql
+      - ./database/regional-na/regional-seed.sql:/docker-entrypoint-initdb.d/03-regional-seed.sql
     networks:
       - zelda-network
     healthcheck:
@@ -55,7 +56,9 @@ services:
       - "5434:5432"
     volumes:
       - regional-eu-data:/var/lib/postgresql/data
-      - ./database/regional-eu:/docker-entrypoint-initdb.d
+      - ./database/common/regional-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./database/common/replicated-seed-data.sql:/docker-entrypoint-initdb.d/02-replicated-seed.sql
+      - ./database/regional-eu/regional-seed.sql:/docker-entrypoint-initdb.d/03-regional-seed.sql
     networks:
       - zelda-network
     healthcheck:
@@ -76,7 +79,9 @@ services:
       - "5435:5432"
     volumes:
       - regional-apac-data:/var/lib/postgresql/data
-      - ./database/regional-apac:/docker-entrypoint-initdb.d
+      - ./database/common/regional-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+      - ./database/common/replicated-seed-data.sql:/docker-entrypoint-initdb.d/02-replicated-seed.sql
+      - ./database/regional-apac/regional-seed.sql:/docker-entrypoint-initdb.d/03-regional-seed.sql
     networks:
       - zelda-network
     healthcheck:

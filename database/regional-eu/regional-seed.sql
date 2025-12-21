@@ -1,7 +1,11 @@
--- Seed Data for Regional Europe Database
--- Similar structure to NA but with EUR pricing and European users
+-- ============================================================
+-- REGIONAL SEED DATA - Europe (EU)
+-- Local data specific to EU region
+-- Replicated data (brands, categories, products, product_media)
+-- is loaded from common/replicated-seed-data.sql
+-- ============================================================
 
--- Insert 30+ European Users
+-- Insert 31 European Users
 INSERT INTO users (email, password_hash, first_name, last_name, phone_number, date_of_birth, user_type) VALUES
 ('hans.mueller@email.de', '$2b$10$abcdefghijklmnopqrstuv', 'Hans', 'Mueller', '+49-30-12345601', '1991-04-12', 'customer'),
 ('marie.dubois@email.fr', '$2b$10$abcdefghijklmnopqrstuv', 'Marie', 'Dubois', '+33-1-23456701', '1989-07-25', 'customer'),
@@ -35,7 +39,7 @@ INSERT INTO users (email, password_hash, first_name, last_name, phone_number, da
 ('chiara.romani@email.it', '$2b$10$abcdefghijklmnopqrstuv', 'Chiara', 'Romani', '+39-06-01234501', '1992-12-20', 'customer'),
 ('vendor.euro@zelda.com', '$2b$10$abcdefghijklmnopqrstuv', 'Franz', 'Vendor', '+49-30-20000001', '1985-03-15', 'vendor');
 
--- Insert 35+ Addresses (EU format)
+-- Insert 35 Addresses (EU format)
 INSERT INTO addresses (user_id, address_type, address_line1, city, state_province, postal_code, country, is_default) VALUES
 (1, 'both', 'Hauptstraße 123', 'Berlin', 'Berlin', '10115', 'Germany', true),
 (2, 'both', '45 Rue de Rivoli', 'Paris', 'Île-de-France', '75001', 'France', true),
@@ -106,7 +110,7 @@ INSERT INTO payment_methods (user_id, payment_type, card_last_four, card_brand, 
 (29, 'credit_card', '4321', 'Mastercard', 6, 2027, true, 29),
 (30, 'paypal', NULL, NULL, NULL, NULL, true, 30);
 
--- Regional Pricing in EUR (30+ products)
+-- Regional Pricing in EUR (32 products)
 INSERT INTO regional_pricing (product_id, regional_price, currency, tax_rate, discount_percentage) VALUES
 (1, 749.99, 'EUR', 19.00, 0.00),
 (2, 949.99, 'EUR', 19.00, 5.00),
@@ -139,7 +143,25 @@ INSERT INTO regional_pricing (product_id, regional_price, currency, tax_rate, di
 (29, 54.99, 'EUR', 19.00, 0.00),
 (30, 42.99, 'EUR', 19.00, 0.00),
 (31, 74.99, 'EUR', 19.00, 0.00),
-(32, 94.99, 'EUR', 19.00, 0.00);
+(32, 94.99, 'EUR', 19.00, 0.00),
+(33, 379.99, 'EUR', 19.00, 0.00),
+(34, 84.99, 'EUR', 19.00, 0.00),
+(35, 54.99, 'EUR', 7.00, 0.00),
+(36, 17.99, 'EUR', 7.00, 0.00),
+(37, 279.99, 'EUR', 19.00, 0.00),
+(38, 849.99, 'EUR', 19.00, 0.00),
+(39, 469.99, 'EUR', 19.00, 0.00),
+(40, 279.99, 'EUR', 19.00, 0.00),
+(41, 149.99, 'EUR', 19.00, 0.00),
+(42, 219.99, 'EUR', 19.00, 0.00),
+(43, 129.99, 'EUR', 19.00, 0.00),
+(44, 89.99, 'EUR', 19.00, 0.00),
+(45, 64.99, 'EUR', 20.00, 0.00),
+(46, 37.99, 'EUR', 20.00, 0.00),
+(47, 27.99, 'EUR', 20.00, 0.00),
+(48, 17.99, 'EUR', 7.00, 0.00),
+(49, 22.99, 'EUR', 7.00, 0.00),
+(50, 32.99, 'EUR', 7.00, 0.00);
 
 -- Warehouses
 INSERT INTO warehouses (warehouse_name, address_line1, city, state_province, postal_code, country, capacity) VALUES
@@ -147,7 +169,7 @@ INSERT INTO warehouses (warehouse_name, address_line1, city, state_province, pos
 ('EU South Warehouse', 'Industrial Zone A', 'Barcelona', 'Catalonia', '08040', 'Spain', 400000),
 ('EU North Warehouse', 'Distribution Center 5', 'Amsterdam', 'North Holland', '1043', 'Netherlands', 450000);
 
--- Inventory (35+ entries)
+-- Inventory (35 entries)
 INSERT INTO inventory (warehouse_id, product_id, quantity_available, quantity_reserved, reorder_level, last_restocked) VALUES
 (1, 1, 180, 12, 25, '2024-12-02'),
 (1, 2, 95, 6, 18, '2024-12-01'),
@@ -185,7 +207,7 @@ INSERT INTO inventory (warehouse_id, product_id, quantity_available, quantity_re
 (2, 34, 92, 6, 16, '2024-11-29'),
 (3, 35, 260, 16, 40, '2024-12-09');
 
--- Orders (30+ orders with EUR currency)
+-- Orders (30 orders with EUR currency)
 INSERT INTO orders (user_id, order_number, order_date, order_status, shipping_address_id, billing_address_id, subtotal, tax_amount, shipping_cost, total_amount, currency, payment_status) VALUES
 (1, 'ORD-EU-20241201-001', '2024-12-01 11:00:00', 'delivered', 1, 1, 749.99, 142.50, 10.00, 902.49, 'EUR', 'paid'),
 (2, 'ORD-EU-20241201-002', '2024-12-01 15:30:00', 'delivered', 2, 2, 1249.99, 237.50, 0.00, 1487.49, 'EUR', 'paid'),
@@ -218,7 +240,7 @@ INSERT INTO orders (user_id, order_number, order_date, order_status, shipping_ad
 (29, 'ORD-EU-20241214-029', '2024-12-14 14:00:00', 'pending', 29, 29, 1249.99, 237.50, 0.00, 1487.49, 'EUR', 'pending'),
 (1, 'ORD-EU-20241214-030', '2024-12-14 16:30:00', 'pending', 1, 1, 279.99, 53.20, 8.00, 341.19, 'EUR', 'pending');
 
--- Order Items (30+ items)
+-- Order Items (28 items)
 INSERT INTO order_items (order_id, product_id, product_name, sku, quantity, unit_price, tax_amount, total_price, warehouse_id) VALUES
 (1, 1, 'TechNova X1 Smartphone', 'TECH-PHONE-001', 1, 749.99, 142.50, 892.49, 1),
 (2, 3, 'TechNova UltraBook 15', 'TECH-LAPTOP-001', 1, 1249.99, 237.50, 1487.49, 1),
@@ -252,7 +274,7 @@ INSERT INTO order_items (order_id, product_id, product_name, sku, quantity, unit
 (27, 10, 'HomeComfort Dining Table', 'HOME-TABLE-001', 1, 549.99, 104.50, 654.49, 1),
 (28, 17, 'BeautyEssence Anti-Aging Cream', 'BEAUTY-CREAM-001', 1, 54.99, 10.45, 65.44, 2);
 
--- Payments
+-- Payments (30 payments)
 INSERT INTO payments (order_id, payment_method_id, payment_date, amount, currency, payment_status, transaction_id, payment_gateway) VALUES
 (1, 1, '2024-12-01 11:01:00', 902.49, 'EUR', 'completed', 'TXN-EU-001-2024120111', 'Stripe'),
 (2, 2, '2024-12-01 15:31:00', 1487.49, 'EUR', 'completed', 'TXN-EU-002-2024120115', 'Stripe'),
@@ -285,7 +307,7 @@ INSERT INTO payments (order_id, payment_method_id, payment_date, amount, currenc
 (29, 29, '2024-12-14 14:01:00', 1487.49, 'EUR', 'pending', NULL, 'Stripe'),
 (30, 1, '2024-12-14 16:31:00', 341.19, 'EUR', 'pending', NULL, 'Stripe');
 
--- Reviews (30+ European user reviews)
+-- Reviews (30 European user reviews)
 INSERT INTO reviews (product_id, user_id, order_id, rating, review_title, review_text, is_verified_purchase, helpful_count, is_published) VALUES
 (1, 1, 1, 5, 'Ausgezeichnetes Telefon', 'Sehr zufrieden mit diesem Smartphone. Empfehlenswert!', true, 34, true),
 (3, 2, 2, 5, 'Parfait pour le travail', 'Excellent ordinateur portable. Très rapide.', true, 52, true),
@@ -318,7 +340,7 @@ INSERT INTO reviews (product_id, user_id, order_id, rating, review_title, review
 (10, 27, 27, 5, 'Mesa hermosa', 'Perfecta para mi comedor.', true, 31, true),
 (17, 28, 28, 5, 'Crème fantastique', 'Résultats rapides. J adore!', true, 66, true);
 
--- Shopping Cart
+-- Shopping Cart (10 items)
 INSERT INTO shopping_cart (user_id, product_id, quantity) VALUES
 (1, 15, 1),
 (2, 25, 2),
@@ -330,3 +352,17 @@ INSERT INTO shopping_cart (user_id, product_id, quantity) VALUES
 (13, 32, 1),
 (15, 6, 1),
 (17, 24, 1);
+
+-- ============================================================
+-- VENDOR-PRODUCT RELATIONSHIPS
+-- Franz Vendor (user_id=31) sells fitness & beauty products in EU
+-- ============================================================
+INSERT INTO vendor_products (vendor_user_id, product_id, commission_rate, is_active) VALUES
+(31, 13, 10.00, true),
+(31, 14, 12.00, true),
+(31, 15, 15.00, true),
+(31, 16, 18.00, true),
+(31, 17, 20.00, true),
+(31, 18, 20.00, true),
+(31, 19, 22.00, true),
+(31, 20, 18.00, true);

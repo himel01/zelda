@@ -1,5 +1,9 @@
--- Seed Data for Regional North America Database
--- 30+ entries per table as required
+-- ============================================================
+-- REGIONAL SEED DATA - North America (NA)
+-- Local data specific to NA region
+-- Replicated data (brands, categories, products, product_media)
+-- is loaded from common/replicated-seed-data.sql
+-- ============================================================
 
 -- Insert 35 Users
 INSERT INTO users (email, password_hash, first_name, last_name, phone_number, date_of_birth, user_type) VALUES
@@ -121,7 +125,7 @@ INSERT INTO payment_methods (user_id, payment_type, card_last_four, card_brand, 
 (29, 'credit_card', '3789', 'Amex', 11, 2025, true, 31),
 (30, 'paypal', NULL, NULL, NULL, NULL, true, 32);
 
--- Insert Regional Pricing (30+ entries - USD for NA region)
+-- Insert Regional Pricing (40 entries - USD for NA region)
 INSERT INTO regional_pricing (product_id, regional_price, currency, tax_rate, discount_percentage) VALUES
 (1, 799.99, 'USD', 8.50, 0.00),
 (2, 999.99, 'USD', 8.50, 5.00),
@@ -162,7 +166,17 @@ INSERT INTO regional_pricing (product_id, regional_price, currency, tax_rate, di
 (37, 299.99, 'USD', 8.50, 0.00),
 (38, 899.99, 'USD', 8.50, 0.00),
 (39, 499.99, 'USD', 9.00, 0.00),
-(40, 299.99, 'USD', 9.00, 0.00);
+(40, 299.99, 'USD', 9.00, 0.00),
+(41, 159.99, 'USD', 8.50, 0.00),
+(42, 229.99, 'USD', 8.50, 0.00),
+(43, 139.99, 'USD', 8.50, 0.00),
+(44, 99.99, 'USD', 8.50, 0.00),
+(45, 69.99, 'USD', 7.00, 0.00),
+(46, 39.99, 'USD', 7.00, 0.00),
+(47, 29.99, 'USD', 7.00, 0.00),
+(48, 19.99, 'USD', 6.00, 0.00),
+(49, 24.99, 'USD', 6.00, 0.00),
+(50, 34.99, 'USD', 6.00, 0.00);
 
 -- Insert Warehouses
 INSERT INTO warehouses (warehouse_name, address_line1, city, state_province, postal_code, country, capacity) VALUES
@@ -170,7 +184,7 @@ INSERT INTO warehouses (warehouse_name, address_line1, city, state_province, pos
 ('NA West Coast Warehouse', '2000 Logistics Blvd', 'Los Angeles', 'CA', '90058', 'United States', 450000),
 ('NA Central Warehouse', '3000 Supply Chain Dr', 'Dallas', 'TX', '75241', 'United States', 400000);
 
--- Insert Inventory (40+ entries with various stock levels)
+-- Insert Inventory (40 entries)
 INSERT INTO inventory (warehouse_id, product_id, quantity_available, quantity_reserved, reorder_level, last_restocked) VALUES
 (1, 1, 150, 10, 20, '2024-12-01'),
 (1, 2, 85, 5, 15, '2024-12-01'),
@@ -213,7 +227,7 @@ INSERT INTO inventory (warehouse_id, product_id, quantity_available, quantity_re
 (2, 39, 65, 4, 11, '2024-11-30'),
 (2, 40, 78, 5, 13, '2024-12-02');
 
--- Insert Orders (30+ orders)
+-- Insert Orders (31 orders)
 INSERT INTO orders (user_id, order_number, order_date, order_status, shipping_address_id, billing_address_id, subtotal, tax_amount, shipping_cost, discount_amount, total_amount, currency, payment_status) VALUES
 (1, 'ORD-NA-20241201-001', '2024-12-01 10:30:00', 'delivered', 1, 1, 849.98, 68.00, 15.00, 0.00, 932.98, 'USD', 'paid'),
 (2, 'ORD-NA-20241201-002', '2024-12-01 14:15:00', 'delivered', 2, 3, 1299.99, 104.00, 0.00, 0.00, 1403.99, 'USD', 'paid'),
@@ -247,7 +261,7 @@ INSERT INTO orders (user_id, order_number, order_date, order_status, shipping_ad
 (1, 'ORD-NA-20241214-030', '2024-12-14 16:00:00', 'pending', 1, 1, 249.99, 20.00, 10.00, 0.00, 279.99, 'USD', 'pending'),
 (3, 'ORD-NA-20241214-031', '2024-12-14 17:15:00', 'pending', 4, 4, 89.99, 7.20, 8.00, 0.00, 105.19, 'USD', 'pending');
 
--- Insert Order Items (60+ items across orders)
+-- Insert Order Items (38 items)
 INSERT INTO order_items (order_id, product_id, product_name, sku, quantity, unit_price, tax_amount, total_price, warehouse_id) VALUES
 (1, 1, 'TechNova X1 Smartphone', 'TECH-PHONE-001', 1, 799.99, 64.00, 863.99, 1),
 (1, 5, 'StyleHub Classic Shirt', 'FASHION-SHIRT-001', 1, 49.99, 4.00, 53.99, 1),
@@ -288,7 +302,7 @@ INSERT INTO order_items (order_id, product_id, product_name, sku, quantity, unit
 (30, 41, 'KitchenKing Stand Mixer', 'KITCHEN-MIXER-001', 1, 249.99, 20.00, 269.99, 3),
 (31, 34, 'GreenGarden Tool Set', 'GARDEN-TOOL-001', 1, 89.99, 7.20, 97.19, 2);
 
--- Insert Payments (matching orders)
+-- Insert Payments (31 payments)
 INSERT INTO payments (order_id, payment_method_id, payment_date, amount, currency, payment_status, transaction_id, payment_gateway) VALUES
 (1, 1, '2024-12-01 10:31:00', 932.98, 'USD', 'completed', 'TXN-001-2024120110', 'Stripe'),
 (2, 2, '2024-12-01 14:16:00', 1403.99, 'USD', 'completed', 'TXN-002-2024120114', 'Stripe'),
@@ -322,7 +336,7 @@ INSERT INTO payments (order_id, payment_method_id, payment_date, amount, currenc
 (30, 1, '2024-12-14 16:01:00', 279.99, 'USD', 'pending', NULL, 'Stripe'),
 (31, 3, '2024-12-14 17:16:00', 105.19, 'USD', 'pending', NULL, 'PayPal');
 
--- Insert Reviews (30+ reviews)
+-- Insert Reviews (31 reviews)
 INSERT INTO reviews (product_id, user_id, order_id, rating, review_title, review_text, is_verified_purchase, helpful_count, is_published) VALUES
 (1, 1, 1, 5, 'Amazing Phone!', 'Best smartphone I have ever owned. Camera quality is superb!', true, 45, true),
 (5, 1, 1, 4, 'Good quality shirt', 'Nice fabric and fits well. Worth the price.', true, 12, true),
@@ -356,7 +370,7 @@ INSERT INTO reviews (product_id, user_id, order_id, rating, review_title, review
 (43, 23, 23, 4, 'Feature-rich smartwatch', 'Good battery life and accurate tracking.', true, 68, true),
 (45, 24, 24, 5, 'Stunning ring', 'Beautiful craftsmanship. My fiancée loves it!', true, 44, true);
 
--- Insert Shopping Cart (current items for active users)
+-- Insert Shopping Cart (18 items)
 INSERT INTO shopping_cart (user_id, product_id, quantity) VALUES
 (1, 42, 1),
 (1, 44, 1),
@@ -376,3 +390,25 @@ INSERT INTO shopping_cart (user_id, product_id, quantity) VALUES
 (25, 33, 1),
 (27, 1, 1),
 (29, 2, 1);
+
+-- ============================================================
+-- VENDOR-PRODUCT RELATIONSHIPS
+-- Alex Tech (user_id=31) sells electronics
+-- Maria Fashion (user_id=32) sells fashion & home
+-- ============================================================
+INSERT INTO vendor_products (vendor_user_id, product_id, commission_rate, is_active) VALUES
+(31, 1, 12.00, true),
+(31, 2, 12.00, true),
+(31, 3, 10.00, true),
+(31, 4, 10.00, true),
+(31, 43, 15.00, true),
+(31, 44, 8.00, true),
+(31, 50, 11.00, true),
+(32, 5, 20.00, true),
+(32, 6, 18.00, true),
+(32, 7, 20.00, true),
+(32, 8, 18.00, true),
+(32, 9, 8.00, true),
+(32, 10, 10.00, true),
+(32, 11, 12.00, true),
+(32, 12, 15.00, true);

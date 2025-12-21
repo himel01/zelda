@@ -1,8 +1,73 @@
--- Regional Database Schema (NA/EU/APAC)
--- Contains user data, orders, payments, inventory, and regional pricing
--- Based on Zelda Shopping Spree Part 1 Design
+-- ============================================================
+-- REGIONAL DATABASE SCHEMA (Common Template)
+-- Used by: regional-na, regional-eu, regional-apac
+-- Contains: User data, orders, payments, inventory, regional pricing
+-- Replicated tables: brands, categories, products, product_media
+-- ============================================================
 
--- USERS Table
+-- ============================================================
+-- REPLICATED TABLES (from Global Catalog - for eventual consistency)
+-- These tables have read-only triggers to enforce sync-only updates
+-- ============================================================
+
+CREATE TABLE brands (
+    brand_id INTEGER PRIMARY KEY,
+    brand_name VARCHAR(100) NOT NULL UNIQUE,
+    description TEXT,
+    country_of_origin VARCHAR(100),
+    website_url VARCHAR(255),
+    logo_url VARCHAR(255),
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    synced_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE categories (
+    category_id INTEGER PRIMARY KEY,
+    category_name VARCHAR(100) NOT NULL,
+    parent_category_id INTEGER REFERENCES categories(category_id),
+    description TEXT,
+    image_url VARCHAR(255),
+    display_order INTEGER DEFAULT 0,
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    synced_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE products (
+    product_id INTEGER PRIMARY KEY,
+    sku VARCHAR(50) NOT NULL UNIQUE,
+    brand_id INTEGER REFERENCES brands(brand_id),
+    category_id INTEGER REFERENCES categories(category_id),
+    product_name VARCHAR(255) NOT NULL,
+    weight_kg DECIMAL(8, 2),
+    dimensions_cm VARCHAR(50),
+    is_active BOOLEAN DEFAULT true,
+    global_rating DECIMAL(3, 2) DEFAULT 0.00,
+    review_count INTEGER DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    synced_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE product_media (
+    media_id INTEGER PRIMARY KEY,
+    product_id INTEGER REFERENCES products(product_id) ON DELETE CASCADE,
+    media_type VARCHAR(20) NOT NULL CHECK (media_type IN ('image', 'video', '360')),
+    media_url VARCHAR(500) NOT NULL,
+    thumbnail_url VARCHAR(500),
+    display_order INTEGER DEFAULT 0,
+    alt_text VARCHAR(255),
+    is_primary BOOLEAN DEFAULT false,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    synced_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ============================================================
+-- REGIONAL LOCAL TABLES
+-- ============================================================
+
 CREATE TABLE users (
     user_id SERIAL PRIMARY KEY,
     email VARCHAR(255) NOT NULL UNIQUE,
@@ -18,7 +83,6 @@ CREATE TABLE users (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- ADDRESSES Table
 CREATE TABLE addresses (
     address_id SERIAL PRIMARY KEY,
     user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
@@ -33,7 +97,6 @@ CREATE TABLE addresses (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- PAYMENT_METHODS Table
 CREATE TABLE payment_methods (
     payment_method_id SERIAL PRIMARY KEY,
     user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
@@ -47,10 +110,9 @@ CREATE TABLE payment_methods (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- REGIONAL_PRICING Table
 CREATE TABLE regional_pricing (
     pricing_id SERIAL PRIMARY KEY,
-    product_id INTEGER NOT NULL, -- Reference to global catalog
+    product_id INTEGER REFERENCES products(product_id),
     regional_price DECIMAL(10, 2) NOT NULL,
     currency VARCHAR(3) NOT NULL,
     tax_rate DECIMAL(5, 2) DEFAULT 0.00,
@@ -61,7 +123,6 @@ CREATE TABLE regional_pricing (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- WAREHOUSES Table
 CREATE TABLE warehouses (
     warehouse_id SERIAL PRIMARY KEY,
     warehouse_name VARCHAR(100) NOT NULL,
@@ -76,11 +137,10 @@ CREATE TABLE warehouses (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- INVENTORY Table
 CREATE TABLE inventory (
     inventory_id SERIAL PRIMARY KEY,
     warehouse_id INTEGER REFERENCES warehouses(warehouse_id),
-    product_id INTEGER NOT NULL, -- Reference to global catalog
+    product_id INTEGER REFERENCES products(product_id),
     quantity_available INTEGER NOT NULL DEFAULT 0,
     quantity_reserved INTEGER NOT NULL DEFAULT 0,
     reorder_level INTEGER DEFAULT 10,
@@ -88,7 +148,6 @@ CREATE TABLE inventory (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- ORDERS Table
 CREATE TABLE orders (
     order_id SERIAL PRIMARY KEY,
     user_id INTEGER REFERENCES users(user_id),
@@ -109,11 +168,10 @@ CREATE TABLE orders (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- ORDER_ITEMS Table
 CREATE TABLE order_items (
     order_item_id SERIAL PRIMARY KEY,
     order_id INTEGER REFERENCES orders(order_id) ON DELETE CASCADE,
-    product_id INTEGER NOT NULL, -- Reference to global catalog
+    product_id INTEGER REFERENCES products(product_id),
     product_name VARCHAR(255) NOT NULL,
     sku VARCHAR(50) NOT NULL,
     quantity INTEGER NOT NULL,
@@ -125,7 +183,6 @@ CREATE TABLE order_items (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- PAYMENTS Table
 CREATE TABLE payments (
     payment_id SERIAL PRIMARY KEY,
     order_id INTEGER REFERENCES orders(order_id),
@@ -139,10 +196,9 @@ CREATE TABLE payments (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- REVIEWS Table (Regional - moderated in home region)
 CREATE TABLE reviews (
     review_id SERIAL PRIMARY KEY,
-    product_id INTEGER NOT NULL, -- Reference to global catalog
+    product_id INTEGER REFERENCES products(product_id),
     user_id INTEGER REFERENCES users(user_id),
     order_id INTEGER REFERENCES orders(order_id),
     rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
@@ -155,18 +211,30 @@ CREATE TABLE reviews (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- SHOPPING_CART Table
 CREATE TABLE shopping_cart (
     cart_id SERIAL PRIMARY KEY,
     user_id INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
-    product_id INTEGER NOT NULL, -- Reference to global catalog
+    product_id INTEGER REFERENCES products(product_id),
     quantity INTEGER NOT NULL DEFAULT 1,
     added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(user_id, product_id)
 );
 
--- Create indexes for better query performance
+CREATE TABLE vendor_products (
+    vendor_product_id SERIAL PRIMARY KEY,
+    vendor_user_id INTEGER NOT NULL REFERENCES users(user_id),
+    product_id INTEGER NOT NULL REFERENCES products(product_id),
+    commission_rate DECIMAL(5, 2) DEFAULT 10.00,
+    is_active BOOLEAN DEFAULT true,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(vendor_user_id, product_id)
+);
+
+-- ============================================================
+-- INDEXES
+-- ============================================================
+
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_users_type ON users(user_type);
 CREATE INDEX idx_addresses_user ON addresses(user_id);
@@ -183,3 +251,70 @@ CREATE INDEX idx_payments_order ON payments(order_id);
 CREATE INDEX idx_reviews_product ON reviews(product_id);
 CREATE INDEX idx_reviews_user ON reviews(user_id);
 CREATE INDEX idx_shopping_cart_user ON shopping_cart(user_id);
+CREATE INDEX idx_products_brand ON products(brand_id);
+CREATE INDEX idx_products_category ON products(category_id);
+CREATE INDEX idx_products_sku ON products(sku);
+CREATE INDEX idx_product_media_product ON product_media(product_id);
+CREATE INDEX idx_categories_parent ON categories(parent_category_id);
+CREATE INDEX idx_vendor_products_vendor ON vendor_products(vendor_user_id);
+CREATE INDEX idx_vendor_products_product ON vendor_products(product_id);
+
+-- ============================================================
+-- READ-ONLY ENFORCEMENT FOR REPLICATED TABLES
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION check_sync_update()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.synced_at IS DISTINCT FROM OLD.synced_at THEN
+        RETURN NEW;
+    END IF;
+    RAISE EXCEPTION 'Direct modification of replicated table % not allowed. Use Global Catalog sync.', TG_TABLE_NAME;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION prevent_direct_insert()
+RETURNS TRIGGER AS $$
+BEGIN
+    RETURN NEW;  -- Allow inserts during initial sync
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION prevent_direct_delete()
+RETURNS TRIGGER AS $$
+BEGIN
+    RAISE EXCEPTION 'Direct delete from replicated table % not allowed. Use Global Catalog sync.', TG_TABLE_NAME;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Products triggers
+CREATE TRIGGER enforce_products_update BEFORE UPDATE ON products
+    FOR EACH ROW EXECUTE FUNCTION check_sync_update();
+CREATE TRIGGER enforce_products_insert BEFORE INSERT ON products
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_insert();
+CREATE TRIGGER enforce_products_delete BEFORE DELETE ON products
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_delete();
+
+-- Brands triggers
+CREATE TRIGGER enforce_brands_update BEFORE UPDATE ON brands
+    FOR EACH ROW EXECUTE FUNCTION check_sync_update();
+CREATE TRIGGER enforce_brands_insert BEFORE INSERT ON brands
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_insert();
+CREATE TRIGGER enforce_brands_delete BEFORE DELETE ON brands
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_delete();
+
+-- Categories triggers
+CREATE TRIGGER enforce_categories_update BEFORE UPDATE ON categories
+    FOR EACH ROW EXECUTE FUNCTION check_sync_update();
+CREATE TRIGGER enforce_categories_insert BEFORE INSERT ON categories
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_insert();
+CREATE TRIGGER enforce_categories_delete BEFORE DELETE ON categories
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_delete();
+
+-- Product_media triggers
+CREATE TRIGGER enforce_product_media_update BEFORE UPDATE ON product_media
+    FOR EACH ROW EXECUTE FUNCTION check_sync_update();
+CREATE TRIGGER enforce_product_media_insert BEFORE INSERT ON product_media
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_insert();
+CREATE TRIGGER enforce_product_media_delete BEFORE DELETE ON product_media
+    FOR EACH ROW EXECUTE FUNCTION prevent_direct_delete();

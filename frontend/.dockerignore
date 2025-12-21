@@ -1,1 +1,25 @@
+# Dependencies
 node_modules
+npm-debug.log*
+
+# Git
+.git
+.gitignore
+
+# Build output
+build/
+dist/
+
+# IDE
+.vscode
+.idea
+
+# Documentation
+*.md
+
+# Tests
+coverage/
+
+# OS files
+.DS_Store
+Thumbs.db
